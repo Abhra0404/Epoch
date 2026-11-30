@@ -234,100 +234,106 @@ export default function PlaygroundPage() {
         <section className="mt-20 pb-16">
           <div className="text-center mb-10">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-              Never stuck in an isolated experiment
+              From question to validated solution
             </h2>
             <p className="mt-3 text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-              Every playground links back to the wider Epoch ecosystem — learn the
-              theory, practice in the lab, test your knowledge, and explore the
-              original research.
+              Follow a repeatable loop: ground your idea in prior work, learn the
+              concepts, test a hypothesis, evaluate the evidence, and build on
+              what you discover.
             </p>
           </div>
 
-          <div className="paper-card-elevated p-8 sm:p-10">
-            {/* Tree header */}
-            <div className="flex items-center justify-center gap-3 mb-8">
-              <div className="h-px flex-1 bg-border max-w-16" />
-              <span className="text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">
-                A typical experiment flow
-              </span>
-              <div className="h-px flex-1 bg-border max-w-16" />
+          <div className="paper-card-elevated p-6 sm:p-8">
+            <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent">
+                  The experiment loop
+                </p>
+                <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-foreground">
+                  A typical experiment flow
+                </h3>
+              </div>
+              <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-right">
+                Each step connects to a place where you can explore, test, or
+                apply what you learn.
+              </p>
             </div>
 
-            {/* Tree layout */}
-            <div className="flex flex-col items-center">
-              {/* Root node */}
-              <div className="rounded-2xl border border-border bg-secondary px-6 py-3 flex items-center gap-2">
-                <FlaskConical className="h-4 w-4 text-accent" />
-                <span className="text-sm font-bold text-foreground">Playground Experiment</span>
-              </div>
-
-              {/* Vertical stem */}
-              <div className="h-8 w-px bg-border" />
-
-              {/* Branches */}
-              <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 w-full">
-                {[
-                  {
-                    label: "Learn",
-                    desc: "Structured notes with math & code",
-                    href: "/learn",
-                    icon: BookOpen,
-                  },
-                  {
-                    label: "Practice",
-                    desc: "Tune parameters in this lab",
-                    href: "/playground",
-                    icon: FlaskConical,
-                  },
-                  {
-                    label: "Interview",
-                    desc: "Test your understanding",
-                    href: "/learn",
-                    icon: MessageSquare,
-                  },
-                  {
-                    label: "Build",
-                    desc: "Apply it in a project",
-                    href: "/projects",
-                    icon: Code2,
-                  },
-                  {
-                    label: "Research",
-                    desc: "Read the original paper",
-                    href: "/research",
-                    icon: Compass,
-                  },
-                ].map((item, i) => {
-                  const Icon = item.icon;
-                  return (
+            <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+              {[
+                {
+                  label: "Explore",
+                  desc: "Review prior work and find the open question.",
+                  href: "/research",
+                  action: "Browse research",
+                  icon: Compass,
+                },
+                {
+                  label: "Learn",
+                  desc: "Build the theory and understand key concepts.",
+                  href: "/learn",
+                  action: "Open notes",
+                  icon: BookOpen,
+                },
+                {
+                  label: "Design",
+                  desc: "Set a hypothesis, baseline, and success metric.",
+                  href: "/playground",
+                  action: "Plan an experiment",
+                  icon: Sparkles,
+                },
+                {
+                  label: "Experiment",
+                  desc: "Change inputs and observe the system response.",
+                  href: "/playground",
+                  action: "Open the lab",
+                  icon: FlaskConical,
+                },
+                {
+                  label: "Evaluate",
+                  desc: "Compare results, check limitations, and iterate.",
+                  href: "/playground",
+                  action: "Review experiments",
+                  icon: BarChart3,
+                },
+                {
+                  label: "Build",
+                  desc: "Turn validated insights into a working project.",
+                  href: "/projects",
+                  action: "Explore projects",
+                  icon: Code2,
+                },
+              ].map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.label} className="min-w-0">
                     <Link
-                      key={item.label}
                       href={item.href}
-                      className="group relative flex flex-col items-center text-center"
+                      className="group flex h-full min-h-48 flex-col rounded-2xl border border-border bg-card/70 p-4 transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:bg-card hover:shadow-sm"
                     >
-                      {/* Horizontal connector (hidden on first/last for cleaner look) */}
-                      {i === 0 && (
-                        <div className="absolute top-0 left-1/2 h-px bg-border hidden lg:block" style={{ width: "calc(100% - 2rem)" }} />
-                      )}
-
-                      {/* Node */}
-                      <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card group-hover:border-foreground/30 transition-colors">
-                        <Icon className="h-4 w-4 text-muted-foreground group-hover:text-accent transition-colors" />
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[10px] font-bold tracking-wider text-muted-foreground">
+                          STEP {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-secondary/70 transition-colors group-hover:border-accent/30 group-hover:bg-accent/5">
+                          <Icon className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-accent" />
+                        </span>
                       </div>
-
-                      <p className="mt-3 text-sm font-bold text-foreground group-hover:text-accent transition-colors">
+                      <h4 className="mt-4 text-sm font-bold text-foreground transition-colors group-hover:text-accent">
                         {item.label}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground leading-relaxed">
+                      </h4>
+                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
                         {item.desc}
                       </p>
-
-                      <ArrowRight className="mt-2 h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="mt-auto flex items-center gap-1 pt-4 text-[10px] font-bold text-muted-foreground transition-colors group-hover:text-accent">
+                        {item.action}
+                        <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                      </span>
                     </Link>
-                  );
-                })}
-              </div>
-            </div>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </section>
       </main>

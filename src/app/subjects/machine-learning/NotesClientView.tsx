@@ -23,7 +23,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 interface NotesClientViewProps {
   topics: TopicItem[];
   currentSlug: string;
-  subject?: "machine-learning" | "deep-learning" | "nlp" | "python-libraries" | "generative-ai" | "agentic-ai";
+  subject?: "machine-learning" | "deep-learning" | "nlp" | "python-libraries" | "generative-ai" | "agentic-ai" | "computer-vision";
   subjectTitle?: string;
 }
 
@@ -86,6 +86,11 @@ export function NotesClientView({ topics, currentSlug, subject = "machine-learni
               { title: "RNN", topics: topics.slice(6, 7) },
               { title: "Transformer", topics: topics.slice(7, 8) },
             ]
+          : subject === "agentic-ai"
+            ? [
+                { title: "LangGraph", topics: topics.slice(0, 5) },
+                { title: "Advanced Agentic Systems", topics: topics.slice(5, 8) },
+              ]
       : [{ title: subjectTitle, topics }];
   const matchingTopicSlugs = new Set(filteredTopics.map((topic) => topic.slug));
   const filteredTopicGroups = topicGroups

@@ -17,9 +17,10 @@ import {
   papers,
   featuredPaper,
   timelineMilestones,
+  reproductions,
 } from "@/lib/research/data";
 
-const filterTabs = ["Trending", "Recent", "Foundational", "Reproductions"] as const;
+const filterTabs = ["Latest", "Recent", "Reproductions"] as const;
 
 export default function ResearchPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -28,9 +29,20 @@ export default function ResearchPage() {
       ? null
       : new URLSearchParams(window.location.search).get("area")
   );
-  const [activeFilter, setActiveFilter] = useState<string>("Trending");
+  const [activeFilter, setActiveFilter] = useState<(typeof filterTabs)[number]>("Latest");
 
-  const filteredPapers = papers.filter(
+  const papersForFilter = papers.filter((paper) => {
+    if (activeFilter === "Recent" && paper.year < 2020) return false;
+    if (
+      activeFilter === "Reproductions" &&
+      !reproductions.some((reproduction) => reproduction.paperSlug === paper.slug)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  const filteredPapers = papersForFilter.filter(
     (p) =>
       (!selectedArea || p.area.toLowerCase() === selectedArea.replace(/-/g, " ").toLowerCase()) &&
       (p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -39,7 +51,9 @@ export default function ResearchPage() {
         p.tags.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase())))
   );
 
-  const latestPapers = [...papers].sort((a, b) => b.year - a.year);
+  const latestPapers = [...papersForFilter].sort((a, b) => b.year - a.year);
+  const latestPapersTitle =
+    activeFilter === "Latest" ? "Latest Research" : `${activeFilter} Papers`;
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
@@ -86,6 +100,7 @@ export default function ResearchPage() {
               <button
                 key={tab}
                 onClick={() => setActiveFilter(tab)}
+                aria-pressed={activeFilter === tab}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                   activeFilter === tab
                     ? "bg-foreground text-background"
@@ -396,7 +411,7 @@ export default function ResearchPage() {
             <section className="mt-20 pb-16">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-display text-2xl font-bold tracking-tight">
-                  Latest Research
+                  {latestPapersTitle}
                 </h2>
               </div>
 

@@ -1,166 +1,95 @@
 # Intro to GenAI
 
-**PREREQUISITE TOPICS:** Transformer Architecture, GPT Architecture, Loss Functions, Probability & Maximum Likelihood  
-**LEARNING OUTCOMES:** Distinguish discriminative from generative modeling, analyze the primary generative families (Autoregressive models, Diffusion, VAEs, GANs), evaluate decoding and sampling algorithms (Temperature, Top-k, Top-p, Min-p), map the foundation model training lifecycle (Pre-training to Alignment), and understand hallucination mechanisms and mitigation strategies.
+**PREREQUISITE TOPICS:** Basic Python  
+**LEARNING OUTCOMES:** Understand what Generative AI is, how it differs from traditional AI, how models create text and images, what Temperature and Top-p mean, and how to spot and prevent AI hallucinations.
 
 ---
 
-## Discriminative vs. Generative Modeling
+## What is Generative AI?
 
-In statistical machine learning, models are fundamentally categorized into two mathematical paradigms based on how they handle probability distributions over features $\mathbf{x} \in \mathcal{X}$ and targets or labels $\mathbf{y} \in \mathcal{Y}$:
+Most traditional machine learning models are **Discriminative**:
+- They look at data and make a judgment: *"Is this email spam or not?"*, *"Is this image a cat or a dog?"*, *"Will this customer churn?"*
+- They categorize, sort, and label existing data.
 
-### 1. Discriminative Modeling
-Discriminative models learn the **conditional probability distribution** $p(\mathbf{y} \mid \mathbf{x})$, directly mapping an input $\mathbf{x}$ to a target label or value $\mathbf{y}$:
-- **Objective:** Model the decision boundary that separates classes or predicts continuous targets.
-- **Examples:** Logistic Regression, Support Vector Machines (SVMs), standard convolutional image classifiers (e.g., ResNet predicting class logits), and BERT sequence classifiers.
-- **Limitation:** A discriminative model cannot create new data points $\mathbf{x}$; it can only assign a probability to an existing observation $\mathbf{x}$.
+**Generative AI (GenAI)**, on the other hand, **creates brand new content**:
+- It writes essays, poems, and computer code (e.g. ChatGPT, Claude, Gemini).
+- It draws photorealistic art and generates video (e.g. Midjourney, Stable Diffusion, Sora).
+- It composes music and generates lifelike human voices.
 
-### 2. Generative Modeling
-Generative models capture either the **joint probability distribution** $p(\mathbf{x}, \mathbf{y})$ or the **unconditional data distribution** $p(\mathbf{x})$:
-- **Objective:** Learn the underlying probability density function from which the training data was sampled, allowing the model to sample novel, synthetic instances $\tilde{\mathbf{x}} \sim p_{\boldsymbol{\theta}}(\mathbf{x})$ that resemble real-world data.
-- By Bayes' rule, a generative model that captures $p(\mathbf{x}, \mathbf{y})$ can also perform classification via:
-  $$p(\mathbf{y} \mid \mathbf{x}) = \frac{p(\mathbf{x}, \mathbf{y})}{p(\mathbf{x})} = \frac{p(\mathbf{x} \mid \mathbf{y}) p(\mathbf{y})}{\sum_{\mathbf{y}'} p(\mathbf{x} \mid \mathbf{y}') p(\mathbf{y}')}$$
-- In modern Generative AI (GenAI), the focus centers on high-dimensional unstructured data—generating coherent natural language text, photorealistic imagery, audio waveforms, video sequences, and code.
+Instead of just sorting data, Generative AI learns patterns from massive datasets so well that it can generate new, original examples that have never existed before.
 
 ---
 
-## The Taxonomy of Generative Architectures
+## The Main Families of Generative AI
 
-Modern generative artificial intelligence relies on four primary mathematical frameworks, each optimizing a distinct formulation of density estimation:
+Modern GenAI generally falls into two major technological families:
 
-```
-                          Generative Model Families
-                                     |
-    +-----------------+--------------+-----------------+------------------+
-    |                 |                                |                  |
-Autoregressive     Diffusion                         VAEs               GANs
-Models (LLMs)      Models (Images/Video)     (Latent Variable)   (Adversarial Minimax)
-p(x) = Prod p(x_t) Reverse Langevin SDE       ELBO Variational    min_G max_D V(D, G)
-```
+### 1. Large Language Models (LLMs - for Text & Code)
+- Examples: GPT-4, Claude, Gemini, LLaMA.
+- **How they work:** They predict the next most likely word (token), one after another, based on everything that came before. By repeating this in a loop, they write complete articles and programs.
 
-### 1. Autoregressive Sequence Models (e.g., GPT, LLaMA, Claude)
-Decompose the joint probability of a sequence of tokens $\mathbf{x} = (x_1, x_2, \dots, x_T)$ into an exact product of conditional probabilities via the probabilistic chain rule:
-
-$$p(\mathbf{x}) = \prod_{t=1}^{T} p\left(x_t \;\middle|\; x_1, x_2, \dots, x_{t-1}; \boldsymbol{\theta}\right)$$
-
-Trained via causal language modeling (predicting the next token) on trillions of internet tokens using cross-entropy loss. They represent the current state of the art for reasoning, natural language understanding, and code generation.
-
-### 2. Diffusion Models (e.g., Stable Diffusion, Midjourney, Sora)
-Formulate data generation as the reverse process of a parameterized Markov chain:
-- **Forward Process ($q$):** Gradually injects Gaussian noise into an image over $T$ discrete steps until the signal degrades into pure isotropic noise $\mathcal{N}(\mathbf{0}, \mathbf{I})$.
-- **Reverse Process ($p_{\boldsymbol{\theta}}$):** A neural network (typically a U-Net or Diffusion Transformer / DiT) learns to predict and subtract the added noise at each step, progressively reconstructing high-fidelity images from pure noise.
-
-### 3. Variational Autoencoders (VAEs)
-Introduce continuous latent variables $\mathbf{z} \sim p(\mathbf{z}) = \mathcal{N}(\mathbf{0}, \mathbf{I})$. Because the marginal likelihood $p(\mathbf{x}) = \int p(\mathbf{x} \mid \mathbf{z}) p(\mathbf{z}) d\mathbf{z}$ is intractable, VAEs optimize the **Evidence Lower Bound (ELBO)** using an encoder network $q_{\boldsymbol{\phi}}(\mathbf{z} \mid \mathbf{x})$ and decoder network $p_{\boldsymbol{\theta}}(\mathbf{x} \mid \mathbf{z})$:
-
-$$\log p(\mathbf{x}) \ge \mathbb{E}_{q_{\boldsymbol{\phi}}(\mathbf{z} \mid \mathbf{x})}\left[ \log p_{\boldsymbol{\theta}}(\mathbf{x} \mid \mathbf{z}) \right] - D_{\text{KL}}\left( q_{\boldsymbol{\phi}}(\mathbf{z} \mid \mathbf{x}) \;\middle\|\; p(\mathbf{z}) \right)$$
-
-### 4. Generative Adversarial Networks (GANs)
-Frame generation as a zero-sum game between two networks without explicit density estimation:
-- A **Generator** $G(\mathbf{z})$ maps random noise $\mathbf{z}$ to synthetic samples.
-- A **Discriminator** $D(\mathbf{x})$ estimates the probability that an input came from real data rather than $G$.
-- Optimizes the minimax objective:
-  $$\min_G \max_D V(D, G) = \mathbb{E}_{\mathbf{x} \sim p_{\text{data}}}[\log D(\mathbf{x})] + \mathbb{E}_{\mathbf{z} \sim p_{\mathbf{z}}}[\log(1 - D(G(\mathbf{z})))]$$
+### 2. Diffusion Models (for Images & Video)
+- Examples: Stable Diffusion, Midjourney, DALL-E, Sora.
+- **The "Sculpting" Analogy:** Imagine starting with a screen full of static television noise (pure static). A diffusion model gradually scrubs away the noise step by step, revealing a crisp, beautiful image of whatever you asked for in your text prompt.
 
 ---
 
-## Autoregressive Sampling & Decoding Strategies
+## Controlling the Creativity: Temperature, Top-K, and Top-P
 
-During autoregressive inference, the model produces a vector of un-normalized logits $\mathbf{z}_t \in \mathbb{R}^{V}$ over a vocabulary of size $V$ at each generation step. How the next token is selected from these logits determines whether the output is repetitive, creative, or incoherent.
+When you prompt an LLM, you can adjust settings that control how creative or predictable its answers are:
 
-```
-Logits z_t ---> [ / Temperature tau ] ---> [ Softmax ] ---> Filtering (Top-k / Top-p) ---> Sample
-```
+### 1. Temperature (The Creativity Dial)
+- **Low Temperature (0.0 to 0.2):** The model always picks the single most obvious, probable words. Answers are factual, predictable, and repetitive (ideal for math, coding, and factual lookup).
+- **High Temperature (0.7 to 1.0+):** The model takes more risks and picks less obvious words. Answers are imaginative, varied, and creative (ideal for brainstorming, poetry, and storytelling).
 
-### 1. Greedy Decoding
-Selects the token with the highest predicted probability:
-$$x_t = \arg\max_{w \in \mathcal{V}} P(x_t = w \mid \mathbf{x}_{<t})$$
-- **Properties:** Completely deterministic. Highly effective for mathematical computations, code generation, and factual retrieval.
-- **Flaws:** Prone to severe repetitive loops ("the the the") and fails to explore diverse, high-quality semantic trajectories because local optima do not guarantee global sequence optimality.
+### 2. Top-K Sampling
+- Only considers the top $K$ most likely next words (e.g., $K = 50$) and ignores the rest of the dictionary.
 
-### 2. Temperature Scaling ($\tau$)
-Modulates the sharpness of the probability distribution by dividing logits by temperature parameter $\tau > 0$ before the Softmax operator:
-
-$$P(x_t = i \mid \mathbf{x}_{<t}) = \frac{\exp(z_i / \tau)}{\sum_{j=1}^{V} \exp(z_j / \tau)}$$
-
-- **$\tau \to 0$:** Collapses to greedy argmax decoding.
-- **$\tau = 1.0$:** True model probability distribution.
-- **$\tau > 1.0$:** Flattens the distribution, increasing the sampling probability of rare and tail tokens (higher creativity, but increased risk of hallucinations).
-
-### 3. Top-$k$ Truncation
-Restricts sampling strictly to the $k$ most probable tokens, zeroing out all tokens outside the top $k$ candidates:
-- Prevents sampling from the long, pathological tail of nonsensical tokens.
-- **Limitation:** Fixed $k$ does not adapt to distribution variance: when the model is confident (one dominant token), $k=50$ still includes unlikely tokens; when the model is uncertain (flat distribution), $k=50$ truncates plausible options.
-
-### 4. Top-$p$ (Nucleus) Sampling (Holtzman et al., 2019)
-Dynamically bounds the candidate pool to the smallest set of tokens whose cumulative probability exceeds a threshold $p \in (0, 1]$ (typically $p = 0.9$):
-
-$$V^{(p)} = \left\{ w \in \mathcal{V} \;\middle|\; \sum_{w_i \in V^{(p)}} P(w_i \mid \mathbf{x}_{<t}) \ge p \right\}$$
-
-- When the model is certain, the nucleus shrinks to $1-2$ tokens.
-- When the model is uncertain, the nucleus expands automatically to dozens of candidates, maintaining high lexical diversity while filtering out tail errors.
-
-### 5. Min-$p$ Sampling
-An emerging alternative that sets a dynamic threshold relative to the top token's probability:
-$$\text{Threshold} = p_{\text{base}} \times \max_{j} P(w_j)$$
-Tokens with probability below this dynamic threshold are discarded. This allows the cutoff to scale directly with model confidence.
+### 3. Top-P (Nucleus Sampling)
+- Adds up the probabilities of the best words until they reach a total percentage $P$ (e.g., $P = 0.90$ or 90%). The model only chooses from this dynamic pool of top candidates.
 
 ---
 
-## Foundation Model Training Lifecycle
+## Understanding Hallucinations
 
-Developing state-of-the-art Generative AI models follows a strict four-stage maturation pipeline:
+A **hallucination** occurs when an AI model generates information that sounds completely convincing and authoritative, but is factually false or entirely made up.
 
-```
-[ Massive Raw Internet Text ]
-             |
-             v
-+---------------------------+
-| 1. Pre-Training           |  --> Produces "Base Model" (Token Completer)
-+---------------------------+
-             |
-             v
-+---------------------------+
-| 2. Supervised Fine-Tuning |  --> Produces "Instruct Model" (Answers Prompts)
-+---------------------------+
-             |
-             v
-+---------------------------+
-| 3. Preference Alignment   |  --> Produces "Aligned Model" (Helpful & Safe)
-|    (RLHF / DPO / ORPO)    |
-+---------------------------+
-             |
-             v
-+---------------------------+
-| 4. System Deployment      |  --> Inference with RAG, Tool Use & Guardrails
-+---------------------------+
-```
+### Why do models hallucinate?
+LLMs are **language predictors**, not search engines or truth databases.
+- They generate words based on grammatical plausibility and statistical patterns.
+- If a model doesn't know the answer, it predicts what a plausible-sounding answer *looks like* (e.g. inventing fake legal cases, fake book citations, or fake API functions).
 
-1. **Pre-Training:**
-   - **Data:** Trillions of tokens (Common Crawl, GitHub, books, scientific papers, Wikipedia).
-   - **Objective:** Causal next-token prediction ($\mathcal{L}_{\text{CLM}} = -\sum \log P(x_t \mid x_{<t})$).
-   - **Output:** A **Base Model** (e.g., LLaMA-3-8B-Base). It is a pure probability density estimator; given a question, it might output another related question rather than an answer.
-2. **Supervised Fine-Tuning (SFT / Instruction Tuning):**
-   - **Data:** Tens of thousands of curated `(system, user_prompt, assistant_response)` demonstrations written by human experts.
-   - **Objective:** Trains the model to follow the conversational turn structure, answer user queries directly, and maintain consistent persona formatting.
-3. **Preference Alignment (RLHF / DPO):**
-   - **Data:** Pairs of model responses $(y_w, y_l)$ ranked by human or AI annotators.
-   - **Objective:** Steers outputs away from toxicity, dangerous capabilities, and sycophancy while reinforcing helpful, honest behavior.
-4. **In-Context Learning (Prompting & RAG):**
-   - Once deployed, parameters remain frozen. The model adapts to specific downstream domains by leveraging in-context examples, retrieved external documents, and structured tool interactions.
+### How to Prevent Hallucinations:
+1. **Provide context:** Use RAG (Retrieval-Augmented Generation) to give the model the actual source text to read.
+2. **Set ground rules:** Explicitly instruct the model: *"If you do not know the answer based on the provided text, respond with 'I don't know'."*
+3. **Lower temperature:** Keep temperature near $0.0$ for factual tasks.
 
 ---
 
-## Hallucinations, Grounding & Safety Constraints
+## Quick Python Example: Calling an LLM API
 
-A **hallucination** occurs when a generative language model produces text that is grammatically fluent and semantically plausible, but factually false or ungrounded in external reality.
+```python
+# Conceptual example of calling a modern LLM API
+import os
 
-### Root Causes of Hallucinations
-1. **Next-Token Probability vs. Truth:** LLMs are trained to maximize likelihood under their training distribution, not truthfulness. If a fictional or incorrect sequence is statistically common on the web, the model will generate it with high confidence.
-2. **Knowledge Cutoffs & Parametric Memory Compression:** A model compresses hundreds of terabytes of text into billions of float16 weights. Factual details (dates, citations, numerical stats) are compressed lossily into statistical associations.
-3. **Sycophancy:** Aligned models often agree with incorrect premises stated by the user in the prompt to maximize perceived helpfulness.
+# Set temperature = 0.2 for precise, factual answers
+response = client.chat.completions.create(
+    model="gpt-4o-mini",
+    temperature=0.2,
+    messages=[
+        {"role": "system", "content": "You are a helpful, factual tutor."},
+        {"role": "user", "content": "Explain what Generative AI is in two simple sentences."}
+    ]
+)
 
-### Grounding & Mitigation Strategies
-- **Retrieval-Augmented Generation (RAG):** Dynamically injects verified, up-to-date factual documents directly into the prompt context at inference time.
-- **Tool Augmentation:** Equips the model with execution sandboxes, calculators, and verified web APIs to compute factual results deterministically.
-- **Guardrails & Structured Decoding:** Enforces strict JSON/Pydantic schemas and deploys secondary validation models (such as NeMo Guardrails or Llama Guard) to filter ungrounded outputs before displaying them to users.
+print(response.choices[0].message.content)
+```
+
+---
+
+## Key Takeaways for Beginners
+
+- **Traditional AI** analyzes and classifies data; **Generative AI** creates new text, images, code, and audio.
+- LLMs generate text by repeatedly predicting the next token.
+- **Temperature** controls creativity: low for facts and code, high for creative writing.
+- **Hallucinations** happen when models predict plausible-sounding text instead of verified facts—always ground them with real context.

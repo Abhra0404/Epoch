@@ -1,5 +1,6 @@
 export interface Paper {
   slug: string;
+  pdfUrl: string;
   title: string;
   authors: string;
   year: number;
@@ -57,6 +58,7 @@ export const papers: Paper[] = [
   // ── Machine Learning ──────────────────────────────
   {
     slug: "random-forests",
+    pdfUrl: "https://www.stat.berkeley.edu/users/breiman/randomforest2001.pdf",
     title: "Random Forests",
     authors: "Breiman",
     year: 2001,
@@ -70,6 +72,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "xgboost",
+    pdfUrl: "https://arxiv.org/pdf/1603.02754",
     title: "XGBoost: A Scalable Tree Boosting System",
     authors: "Chen & Guestrin",
     year: 2016,
@@ -83,10 +86,11 @@ export const papers: Paper[] = [
   },
   {
     slug: "automl-methods-systems-challenges",
-    title: "AutoML: Methods, Systems, Challenges",
-    authors: "Hutter et al.",
-    year: 2018,
-    conference: "AutoML",
+    pdfUrl: "https://www.automl.org/wp-content/uploads/2019/05/AutoML_Book.pdf",
+    title: "Automated Machine Learning: Methods, Systems, Challenges",
+    authors: "Hutter, Kotthoff & Vanschoren",
+    year: 2019,
+    conference: "Springer",
     area: "Machine Learning",
     tldr: "Comprehensive survey of automated machine learning across model selection, hyperparameter tuning, and neural architecture search.",
     description: "This work provides a systematic overview of AutoML methods covering hyperparameter optimization, neural architecture search, meta-learning, and automated feature engineering, along with practical systems like Auto-WEKA and Auto-sklearn.",
@@ -98,6 +102,7 @@ export const papers: Paper[] = [
   // ── Deep Learning ─────────────────────────────────
   {
     slug: "imagenet-classification-with-deep-convolutional-networks",
+    pdfUrl: "https://arxiv.org/pdf/1207.0580",
     title: "ImageNet Classification with Deep Convolutional Neural Networks",
     authors: "Krizhevsky et al.",
     year: 2012,
@@ -111,6 +116,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "deep-residual-learning-for-image-recognition",
+    pdfUrl: "https://arxiv.org/pdf/1512.03385",
     title: "Deep Residual Learning for Image Recognition",
     authors: "He et al.",
     year: 2015,
@@ -124,6 +130,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "adam-optimizer",
+    pdfUrl: "https://arxiv.org/pdf/1412.6980",
     title: "Adam: A Method for Stochastic Optimization",
     authors: "Kingma & Ba",
     year: 2015,
@@ -139,6 +146,7 @@ export const papers: Paper[] = [
   // ── NLP ───────────────────────────────────────────
   {
     slug: "word2vec",
+    pdfUrl: "https://arxiv.org/pdf/1301.3781",
     title: "Efficient Estimation of Word Representations in Vector Space",
     authors: "Mikolov et al.",
     year: 2013,
@@ -152,6 +160,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "attention-is-all-you-need",
+    pdfUrl: "https://arxiv.org/pdf/1706.03762",
     title: "Attention Is All You Need",
     authors: "Vaswani et al.",
     year: 2017,
@@ -165,6 +174,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "bert-pre-training-of-deep-bidirectional-transformers",
+    pdfUrl: "https://arxiv.org/pdf/1810.04805",
     title: "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
     authors: "Devlin et al.",
     year: 2018,
@@ -180,6 +190,7 @@ export const papers: Paper[] = [
   // ── Computer Vision ───────────────────────────────
   {
     slug: "alexnet-deep-learning-computer-vision",
+    pdfUrl: "https://arxiv.org/pdf/1207.0580",
     title: "ImageNet Classification with Deep Convolutional Neural Networks",
     authors: "Krizhevsky et al.",
     year: 2012,
@@ -193,6 +204,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "faster-r-cnn",
+    pdfUrl: "https://arxiv.org/pdf/1506.01497",
     title: "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
     authors: "Ren et al.",
     year: 2015,
@@ -206,6 +218,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "vit-image-recognition",
+    pdfUrl: "https://arxiv.org/pdf/2010.11929",
     title: "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
     authors: "Dosovitskiy et al.",
     year: 2020,
@@ -221,6 +234,7 @@ export const papers: Paper[] = [
   // ── Generative AI ─────────────────────────────────
   {
     slug: "auto-encoding-variational-bayes",
+    pdfUrl: "https://arxiv.org/pdf/1312.6114",
     title: "Auto-Encoding Variational Bayes",
     authors: "Kingma & Welling",
     year: 2013,
@@ -234,6 +248,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "generative-adversarial-nets",
+    pdfUrl: "https://arxiv.org/pdf/1406.2661",
     title: "Generative Adversarial Nets",
     authors: "Goodfellow et al.",
     year: 2014,
@@ -247,6 +262,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "denoising-diffusion-probabilistic-models",
+    pdfUrl: "https://arxiv.org/pdf/2006.11239",
     title: "Denoising Diffusion Probabilistic Models",
     authors: "Ho et al.",
     year: 2020,
@@ -262,6 +278,7 @@ export const papers: Paper[] = [
   // ── LLMs ──────────────────────────────────────────
   {
     slug: "language-models-are-few-shot-learners",
+    pdfUrl: "https://arxiv.org/pdf/2005.14165",
     title: "Language Models are Few-Shot Learners",
     authors: "Brown et al.",
     year: 2020,
@@ -275,6 +292,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "scaling-laws-for-neural-language-models",
+    pdfUrl: "https://arxiv.org/pdf/2001.08361",
     title: "Scaling Laws for Neural Language Models",
     authors: "Kaplan et al.",
     year: 2020,
@@ -288,6 +306,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "llama-open-and-efficient-foundation-language-models",
+    pdfUrl: "https://arxiv.org/pdf/2302.13971",
     title: "LLaMA: Open and Efficient Foundation Language Models",
     authors: "Touvron et al.",
     year: 2023,
@@ -303,6 +322,7 @@ export const papers: Paper[] = [
   // ── Multimodal AI ─────────────────────────────────
   {
     slug: "clip-learning-transferable-visual-models",
+    pdfUrl: "https://arxiv.org/pdf/2103.00020",
     title: "Learning Transferable Visual Models From Natural Language Supervision",
     authors: "Radford et al.",
     year: 2021,
@@ -316,6 +336,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "flamingo-visual-language-model",
+    pdfUrl: "https://arxiv.org/pdf/2204.14198",
     title: "Flamingo: a Visual Language Model for Few-Shot Learning",
     authors: "Alayrac et al.",
     year: 2022,
@@ -329,6 +350,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "blip-2-bootstrapping-language-image-pretraining",
+    pdfUrl: "https://arxiv.org/pdf/2301.12597",
     title: "BLIP-2: Bootstrapping Language-Image Pretraining with Frozen Image Encoders and Large Language Models",
     authors: "Li et al.",
     year: 2023,
@@ -344,6 +366,7 @@ export const papers: Paper[] = [
   // ── Reinforcement Learning ────────────────────────
   {
     slug: "playing-atari-with-deep-reinforcement-learning",
+    pdfUrl: "https://arxiv.org/pdf/1312.5602",
     title: "Playing Atari with Deep Reinforcement Learning",
     authors: "Mnih et al.",
     year: 2013,
@@ -357,6 +380,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "proximal-policy-optimization",
+    pdfUrl: "https://arxiv.org/pdf/1707.06347",
     title: "Proximal Policy Optimization Algorithms",
     authors: "Schulman et al.",
     year: 2017,
@@ -370,6 +394,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "mastering-the-game-of-go-with-deep-neural-networks",
+    pdfUrl: "https://arxiv.org/pdf/1603.00921",
     title: "Mastering the Game of Go with Deep Neural Networks and Tree Search",
     authors: "Silver et al.",
     year: 2016,
@@ -385,6 +410,7 @@ export const papers: Paper[] = [
   // ── AI Agents ─────────────────────────────────────
   {
     slug: "react-synergizing-reasoning-and-acting",
+    pdfUrl: "https://arxiv.org/pdf/2210.03629",
     title: "ReAct: Synergizing Reasoning and Acting in Language Models",
     authors: "Yao et al.",
     year: 2022,
@@ -398,6 +424,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "toolformer-language-models-can-teach-themselves-to-use-tools",
+    pdfUrl: "https://arxiv.org/pdf/2302.04761",
     title: "Toolformer: Language Models Can Teach Themselves to Use Tools",
     authors: "Schick et al.",
     year: 2023,
@@ -411,6 +438,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "autogen-enabling-next-gen-llm-apps",
+    pdfUrl: "https://arxiv.org/pdf/2308.08155",
     title: "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation",
     authors: "Wu et al.",
     year: 2023,
@@ -426,6 +454,7 @@ export const papers: Paper[] = [
   // ── AI Safety ─────────────────────────────────────
   {
     slug: "concrete-problems-in-ai-safety",
+    pdfUrl: "https://arxiv.org/pdf/1606.06565",
     title: "Concrete Problems in AI Safety",
     authors: "Amodei et al.",
     year: 2016,
@@ -439,6 +468,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "training-language-models-to-follow-instructions",
+    pdfUrl: "https://arxiv.org/pdf/2203.02155",
     title: "Training Language Models to Follow Instructions with Human Feedback",
     authors: "Ouyang et al.",
     year: 2022,
@@ -452,6 +482,7 @@ export const papers: Paper[] = [
   },
   {
     slug: "constitutional-ai",
+    pdfUrl: "https://arxiv.org/pdf/2212.08073",
     title: "Constitutional AI: Harmlessness from AI Feedback",
     authors: "Bai et al.",
     year: 2022,

@@ -1,45 +1,41 @@
+import { getAllTopics, getTopicData } from "@/lib/topics";
+import { NotesClientView } from "../../machine-learning/NotesClientView";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ComingSoonView } from "../ComingSoonView";
 
-const TOPICS = [
-  { slug: "convolutional-networks", title: "Convolutional Neural Networks", status: "Coming Soon" },
-  { slug: "residual-connections", title: "Residual Connections & ResNet", status: "Coming Soon" },
-  { slug: "vision-transformers", title: "Vision Transformers (ViT)", status: "Coming Soon" },
-  { slug: "image-segmentation", title: "Image Segmentation", status: "Coming Soon" },
-  { slug: "object-detection", title: "Object Detection", status: "Coming Soon" },
-  { slug: "diffusion-models-cv", title: "Diffusion Models for Vision", status: "Coming Soon" },
-];
-
-export async function generateStaticParams() {
-  return TOPICS.map((t) => ({ slug: t.slug }));
+interface PageProps {
+  params: Promise<{
+    slug: string;
+  }>;
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateStaticParams() {
+  const topics = getAllTopics().filter((t) => t.subject === "computer-vision");
+  return topics.map((t) => ({
+    slug: t.slug,
+  }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const topic = TOPICS.find((t) => t.slug === slug);
+  const topic = getTopicData(slug);
   if (!topic) return { title: "Topic Not Found | Epoch" };
 
   return {
     title: `${topic.title} Notes | Epoch Computer Vision`,
-    description: `${topic.title} study notes - Coming Soon`,
+    description: topic.learningOutcomes || `${topic.title} study notes and architectures.`,
   };
 }
 
-export default async function ComputerVisionTopicPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ComputerVisionTopicPage({ params }: PageProps) {
   const { slug } = await params;
-  const topic = TOPICS.find((t) => t.slug === slug);
+  const allTopics = getAllTopics();
+  const topics = allTopics.filter((t) => t.subject === "computer-vision");
+  const topic = getTopicData(slug);
 
-  if (!topic) {
+  if (!topic || topic.subject !== "computer-vision") {
     notFound();
   }
 
-  const currentIndex = TOPICS.findIndex((t) => t.slug === slug);
-  const reorderedTopics = [...TOPICS.slice(currentIndex), ...TOPICS.slice(0, currentIndex)];
-
-  return <ComingSoonView 
-    subjectTitle="Computer Vision"
-    subjectDescription="Convolutional neural networks, residual connections, ViT transformers, segmentation, and diffusion."
-    topics={reorderedTopics}
-  />;
+  return <NotesClientView topics={topics} currentSlug={slug} subject="computer-vision" subjectTitle="Computer Vision" />;
 }

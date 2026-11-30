@@ -9,7 +9,7 @@ export interface TopicItem {
   difficulty: "Beginner" | "Intermediate" | "Advanced";
   readTime: string;
   moduleName: string;
-  subject: "machine-learning" | "deep-learning" | "nlp" | "python-libraries" | "generative-ai" | "agentic-ai";
+  subject: "machine-learning" | "deep-learning" | "nlp" | "python-libraries" | "generative-ai" | "agentic-ai" | "computer-vision";
   order: number;
   content: string;
   sections: { id: string; title: string }[];
@@ -22,6 +22,7 @@ const NLP_TOPICS_DIR = path.join(TOPICS_DIR, "NLP");
 const PYTHON_TOPICS_DIR = path.join(TOPICS_DIR, "PYTHON");
 const GENAI_TOPICS_DIR = path.join(TOPICS_DIR, "GENAI");
 const AGENTIC_TOPICS_DIR = path.join(TOPICS_DIR, "AGENTIC");
+const CV_TOPICS_DIR = path.join(TOPICS_DIR, "CV");
 
 const TOPIC_METADATA_MAP: Record<string, { title: string; difficulty: "Beginner" | "Intermediate" | "Advanced"; readTime: string; order: number }> = {
   "simple-linear-regression": {
@@ -365,12 +366,48 @@ const TOPIC_METADATA_MAP: Record<string, { title: string; difficulty: "Beginner"
     readTime: "24 mins read",
     order: 507,
   },
+  "convolutional-networks": {
+    title: "Convolutional Neural Networks",
+    difficulty: "Beginner",
+    readTime: "14 mins read",
+    order: 601,
+  },
+  "residual-connections": {
+    title: "Residual Connections & ResNet",
+    difficulty: "Intermediate",
+    readTime: "15 mins read",
+    order: 602,
+  },
+  "vision-transformers": {
+    title: "Vision Transformers (ViT)",
+    difficulty: "Intermediate",
+    readTime: "16 mins read",
+    order: 603,
+  },
+  "image-segmentation": {
+    title: "Image Segmentation",
+    difficulty: "Intermediate",
+    readTime: "16 mins read",
+    order: 604,
+  },
+  "object-detection": {
+    title: "Object Detection",
+    difficulty: "Intermediate",
+    readTime: "18 mins read",
+    order: 605,
+  },
+  "diffusion-models-cv": {
+    title: "Diffusion Models for Vision",
+    difficulty: "Advanced",
+    readTime: "18 mins read",
+    order: 606,
+  },
 };
 
 export function getAllTopicSlugs(): string[] {
   try {
     const slugs: string[] = [];
-    const dirsToCheck = [ML_TOPICS_DIR, TOPICS_DIR, DL_TOPICS_DIR, NLP_TOPICS_DIR, PYTHON_TOPICS_DIR, GENAI_TOPICS_DIR, AGENTIC_TOPICS_DIR];
+    const dirsToCheck = [ML_TOPICS_DIR, TOPICS_DIR, DL_TOPICS_DIR, NLP_TOPICS_DIR, PYTHON_TOPICS_DIR, GENAI_TOPICS_DIR, AGENTIC_TOPICS_DIR, CV_TOPICS_DIR];
     for (const dir of dirsToCheck) {
       if (fs.existsSync(/*turbopackIgnore: true*/ dir)) {
         const files = fs.readdirSync(/*turbopackIgnore: true*/ dir);
@@ -400,9 +437,10 @@ export function getTopicData(slug: string): TopicItem | null {
   const pythonPath = path.join(PYTHON_TOPICS_DIR, `${slug}.md`);
   const genaiPath = path.join(GENAI_TOPICS_DIR, `${slug}.md`);
   const agenticPath = path.join(AGENTIC_TOPICS_DIR, `${slug}.md`);
+  const cvPath = path.join(CV_TOPICS_DIR, `${slug}.md`);
 
   let content = "";
-  let subject: "machine-learning" | "deep-learning" | "nlp" | "python-libraries" | "generative-ai" | "agentic-ai" = "machine-learning";
+  let subject: "machine-learning" | "deep-learning" | "nlp" | "python-libraries" | "generative-ai" | "agentic-ai" | "computer-vision" = "machine-learning";
   if (fs.existsSync(mlSubPath)) {
     content = fs.readFileSync(mlSubPath, "utf8");
   } else if (fs.existsSync(mlRootPath)) {
@@ -422,6 +460,9 @@ export function getTopicData(slug: string): TopicItem | null {
   } else if (fs.existsSync(agenticPath)) {
     content = fs.readFileSync(agenticPath, "utf8");
     subject = "agentic-ai";
+  } else if (fs.existsSync(cvPath)) {
+    content = fs.readFileSync(cvPath, "utf8");
+    subject = "computer-vision";
   } else {
     return null;
   }
@@ -461,7 +502,7 @@ export function getTopicData(slug: string): TopicItem | null {
     learningOutcomes,
     difficulty: meta ? meta.difficulty : "Intermediate",
     readTime: meta ? meta.readTime : "12 mins read",
-    moduleName: subject === "agentic-ai" ? "Agentic AI & Multi-Agent Workflows" : subject === "generative-ai" ? "Generative AI Systems" : subject === "python-libraries" ? "Python & ML Tooling" : subject === "nlp" ? "NLP & Transformer Models" : subject === "deep-learning" ? "Deep Learning & Neural Networks" : "Machine Learning Foundations",
+    moduleName: subject === "computer-vision" ? "Computer Vision & Visual AI" : subject === "agentic-ai" ? "Agentic AI & Multi-Agent Workflows" : subject === "generative-ai" ? "Generative AI Systems" : subject === "python-libraries" ? "Python & ML Tooling" : subject === "nlp" ? "NLP & Transformer Models" : subject === "deep-learning" ? "Deep Learning & Neural Networks" : "Machine Learning Foundations",
     subject,
     order: meta ? meta.order : 99,
     content,

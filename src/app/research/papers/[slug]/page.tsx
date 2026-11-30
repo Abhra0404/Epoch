@@ -8,15 +8,8 @@ import {
   ChevronLeft,
   BookOpen,
   FileText,
-  Code2,
   Lightbulb,
-  Layers,
-  BookMarked,
   ExternalLink,
-  ArrowUpRight,
-  FlaskConical,
-  Target,
-  Sparkles,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
@@ -46,11 +39,6 @@ export default function PaperDetailPage() {
   const relatedPapers = papers
     .filter((p) => p.slug !== paper.slug && (p.area === paper.area || p.tags.some((t) => paper.tags.includes(t))))
     .slice(0, 4);
-
-  const prerequisites = paper.tags.slice(0, 3).map((tag) => ({
-    name: tag,
-    slug: tag.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-  }));
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
@@ -109,160 +97,58 @@ export default function PaperDetailPage() {
 
           {/* Actions */}
           <div className="mt-6 flex items-center gap-3">
-            <button className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-5 py-2.5 text-xs font-bold text-background hover:bg-foreground/90 transition-colors">
+            <a
+              href={paper.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-5 py-2.5 text-xs font-bold text-background hover:bg-foreground/90 transition-colors"
+            >
               <FileText className="h-3.5 w-3.5" />
-              Read Paper
-            </button>
-            <button className="inline-flex items-center gap-1.5 rounded-full border border-border px-5 py-2.5 text-xs font-bold text-foreground hover:bg-secondary transition-colors">
-              <Code2 className="h-3.5 w-3.5" />
-              Implementation
-            </button>
-            <button className="inline-flex items-center gap-1.5 rounded-full border border-border px-5 py-2.5 text-xs font-bold text-foreground hover:bg-secondary transition-colors">
-              <BookMarked className="h-3.5 w-3.5" />
-              Save
-            </button>
+              Read Paper PDF
+              <ExternalLink className="h-3 w-3" />
+            </a>
           </div>
         </header>
 
         {/* Divider */}
         <div className="h-px bg-border" />
 
-        {/* Content Sections */}
-        <div className="py-10 space-y-12">
-          {/* TL;DR */}
-          <section>
-            <SectionHeader icon={Zap} title="TL;DR" />
-            <p className="text-sm text-muted-foreground leading-relaxed">
+        {/* Paper-specific content */}
+        <div className="py-10">
+          <section className="paper-card p-6">
+            <SectionHeader icon={Zap} title="At a glance" />
+            <p className="text-sm leading-relaxed text-muted-foreground">
               {paper.tldr}
             </p>
           </section>
 
-          {/* Why This Paper Matters */}
-          <section>
-            <SectionHeader icon={Sparkles} title="Why This Paper Matters" />
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {paper.description}
-            </p>
-          </section>
-
-          {/* The Problem */}
-          <section>
-            <SectionHeader icon={Target} title="The Problem" />
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              This paper addresses a fundamental limitation in how neural networks process sequential data, proposing a new approach that eliminates the need for recurrence or convolutions while maintaining the ability to capture long-range dependencies.
-            </p>
-          </section>
-
-          {/* Key Idea */}
-          <section>
-            <SectionHeader icon={Lightbulb} title="Key Idea" />
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              The core innovation is the self-attention mechanism, which allows each position in a sequence to attend to all other positions directly. This enables parallel computation and captures dependencies regardless of distance in the sequence.
-            </p>
-          </section>
-
-          {/* Architecture */}
-          <section>
-            <SectionHeader icon={Layers} title="Architecture" />
-            <div className="paper-card p-6 mt-3">
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                The Transformer consists of an encoder-decoder structure, each built from stacked self-attention and feed-forward layers. Multi-head attention allows the model to jointly attend to information from different representation subspaces.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {["Encoder", "Decoder", "Multi-Head Attention", "Positional Encoding", "Layer Norm"].map(
-                  (component) => (
-                    <span
-                      key={component}
-                      className="rounded-md bg-foreground/5 border border-foreground/10 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground"
-                    >
-                      {component}
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* Mathematics */}
-          <section>
-            <SectionHeader icon={FileText} title="Mathematics" />
-            <div className="paper-card p-6 mt-3">
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                The attention function maps a query and a set of key-value pairs to an output. Scaled dot-product attention computes compatibility between query and keys using dot products, scaled by the dimension of the keys.
-              </p>
-              <div className="mt-4 rounded-xl bg-secondary border border-border p-4 font-mono text-xs text-foreground">
-                Attention(Q, K, V) = softmax(QK<sup>T</sup> / √d<sub>k</sub>)V
-              </div>
-            </div>
-          </section>
-
-          {/* Experiments */}
-          <section>
-            <SectionHeader icon={FlaskConical} title="Experiments" />
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              The model was evaluated on machine translation benchmarks (WMT 2014 English-German and English-French), achieving state-of-the-art BLEU scores while being significantly faster to train than previous approaches.
-            </p>
-          </section>
-
-          {/* Results */}
-          <section>
-            <SectionHeader icon={Target} title="Results" />
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              The Transformer achieved 28.4 BLEU on WMT 2014 English-to-German translation, outperforming all previous models including ensemble systems. Training time was reduced to days on 8 GPUs.
-            </p>
-          </section>
-
-          {/* Implementation */}
-          <section>
-            <SectionHeader icon={Code2} title="Implementation" />
-            <div className="paper-card p-6 mt-3">
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                A step-by-step implementation guide covering multi-head attention, positional encoding, the encoder-decoder architecture, and the training loop with label smoothing.
-              </p>
-              <div className="mt-4">
-                <Link
-                  href="/playground"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background hover:bg-foreground/90 transition-colors"
-                >
-                  <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3" /></svg>
-                  Open in Playground
-                </Link>
-              </div>
-            </div>
+          <section className="paper-card mt-6 p-6">
+            <SectionHeader icon={BookOpen} title="Publication details" />
+            <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ["Authors", paper.authors],
+                ["Year", String(paper.year)],
+                ["Venue", paper.conference],
+                ["Research area", paper.area],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+                  <dd className="mt-1 font-semibold text-foreground">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
         </div>
 
         {/* Divider */}
         <div className="h-px bg-border" />
 
-        {/* Sidebar-like sections */}
-        <div className="py-10 grid sm:grid-cols-2 gap-8">
-          {/* Prerequisites */}
-          <div>
-            <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
-              <BookOpen className="h-4 w-4" />
-              Prerequisites
-            </h3>
-            <div className="space-y-2">
-              {prerequisites.map((prereq) => (
-                <div
-                  key={prereq.name}
-                  className="flex items-center justify-between p-3 rounded-xl border border-border bg-card hover:border-foreground/20 transition-all"
-                >
-                  <span className="text-xs font-semibold text-foreground">
-                    {prereq.name}
-                  </span>
-                  <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Related Concepts */}
+        {/* Paper concepts */}
+        <div className="py-10">
           <div>
             <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
               <Lightbulb className="h-4 w-4" />
-              Related Concepts
+              Key concepts in this paper
             </h3>
             <div className="flex flex-wrap gap-1.5">
               {paper.tags.map((tag) => (

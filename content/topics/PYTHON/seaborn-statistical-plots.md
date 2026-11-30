@@ -1,215 +1,116 @@
 # Seaborn Statistical Plots
 
-**TOPIC:** Seaborn Statistical Plots  
-**PREREQUISITE TOPICS:** Python Basics, Pandas DataFrames, Matplotlib Visualization  
-**LEARNING OUTCOMES:** Understand high-level statistical plotting abstractions (`relplot`, `displot`, `catplot`), master distribution plots (`histplot`, `kdeplot`), categorical visualizers (`boxplot`, `violinplot`), matrix plots (`heatmap`, `clustermap`), long-form vs wide-form data structures, and Matplotlib integration.
+**PREREQUISITE TOPICS:** Matplotlib Visualization, Pandas Data Manipulation  
+**LEARNING OUTCOMES:** Understand what Seaborn is, how it works seamlessly with Pandas DataFrames, and how to create beautiful correlation heatmaps, pairplots, boxplots, and countplots with minimal code.
 
 ---
 
-## 1. CORE CONCEPT
+## What is Seaborn?
 
-**Seaborn** is a high-level statistical visualization library built on top of Matplotlib. It is designed to integrate seamlessly with Pandas `DataFrames`.
+While Matplotlib gives you full control over every pixel, making charts look modern and stylish requires writing a lot of custom styling code.
 
-While Matplotlib requires writing multi-line loops to group data by categories or calculate confidence intervals, Seaborn operates directly on DataFrame columns.
-
-It automatically performs:
-- Statistical estimation, such as mean estimation, bootstrapped confidence intervals, and kernel density calculations.
-- Semantic mapping, mapping variables to `hue`, `style`, `col`, and `row` axes.
-
-Seaborn features two tiers of functions:
-1. **Axes-level functions (`sns.histplot`, `sns.boxplot`, `sns.scatterplot`):** Plot directly onto a specified pre-existing Matplotlib `Axes` object.
-2. **Figure-level functions (`sns.displot`, `sns.catplot`, `sns.relplot`):** Manage their own multi-panel `FacetGrid` figures automatically, allowing easy grid conditioning across categories.
-
-The key insight: Seaborn transforms raw tabular DataFrames into statistical visualizations by automating statistical aggregations and semantic encoding across colors and facets.
+**Seaborn** is a high-level data visualization library built directly on top of Matplotlib:
+- It comes with gorgeous, modern color palettes and themes out of the box.
+- It understands **Pandas DataFrames natively**—you simply pass `data=df, x="column1", y="column2"`.
+- It specializes in statistical plots: showing distributions, confidence intervals, and feature correlations with just 1 or 2 lines of code!
 
 ---
 
-## 2. THE PROBLEM IT SOLVES
+## 1. Setting Themes
 
-Suppose you have a dataset of customer purchases containing `income`, `spend`, `gender`, and `membership_tier`. You want to compare the distribution of `spend` across `membership_tier`, split by `gender`.
-
-In **Matplotlib**, you must manually slice the DataFrame for every category combination, loop over subplots, compute box coordinates, and assign colors:
-```python
-# Matplotlib manual grouping (complex & verbose):
-tiers = df['membership_tier'].unique()
-genders = df['gender'].unique()
-for i, tier in enumerate(tiers):
-    for gender in genders:
-        subset = df[(df['membership_tier'] == tier) & (df['gender'] == gender)]
-        # calculate positions, plot manual boxplots...
-```
-
-In **Seaborn**, the entire multi-variable comparison requires a single line:
-```python
-# Seaborn semantic mapping:
-sns.boxplot(data=df, x='membership_tier', y='spend', hue='gender')
-```
-Seaborn automatically groups data by `x`, splits categories by `hue`, applies distinct palette colors, and renders a clean legend.
-
----
-
-## 3. FORMAL DEFINITION & NOTATION
-
-### 1. Kernel Density Estimation (KDE) Formulation
-For a univariate sample $x_1, x_2, \dots, x_n$ drawn from an unknown probability density function $f$, the Kernel Density Estimator $\hat{f}_h(x)$ plotted by `sns.kdeplot` is:
-
-$$\hat{f}_h(x) = \frac{1}{n h} \sum_{i=1}^{n} K\left( \frac{x - x_i}{h} \right)$$
-
-Where $K(\cdot)$ is a standard Gaussian kernel $K(u) = \frac{1}{\sqrt{2\pi}} e^{-\frac{1}{2} u^2}$, and $h > 0$ is the smoothing bandwidth parameter.
-
-### 2. Long-Form vs Wide-Form Data
-- **Long-Form Data (Tidy):** Each variable is a column; each observation is a row. Seaborn is optimized for long-form data.
-- **Wide-Form Data:** Variables are spread across column headers.
-
-| Seaborn Function | Type | Supported Data | Purpose |
-|---|---|---|---|
-| `sns.scatterplot()`, `sns.lineplot()` | Axes-level | Long/Wide | Relational point/line plots |
-| `sns.histplot()`, `sns.kdeplot()` | Axes-level | Long/Wide | Univariate & bivariate distributions |
-| `sns.boxplot()`, `sns.violinplot()` | Axes-level | Long/Wide | Categorical distribution summaries |
-| `sns.heatmap()` | Axes-level | Wide (Matrix) | 2D rectangular matrix visualization |
-| `sns.catplot()`, `sns.relplot()` | Figure-level | Long-form | Multi-panel FacetGrid wrappers |
-
----
-
-## 4. INTUITION & FUNCTION TAXONOMY
-
-### Figure-Level vs. Axes-Level Hierarchy
-
-| High-Level Figure Function (FacetGrid) | Underlying Axes-Level Functions | Domain / Use Case |
-|---|---|---|
-| **`sns.relplot()`** | `scatterplot()`, `lineplot()` | Relational analysis across numerical variables |
-| **`sns.displot()`** | `histplot()`, `kdeplot()`, `ecdfplot()` | Distribution density & frequency estimation |
-| **`sns.catplot()`** | `boxplot()`, `violinplot()`, `stripplot()`, `barplot()` | Categorical group comparisons |
-
-- **Axes-Level Functions:** Draw directly onto a specific Matplotlib `Axes` object (`ax=ax`), making them ideal for custom subplot grids.
-- **Figure-Level Functions:** Create and manage their own `FacetGrid` canvas, ideal for quick multi-panel facet conditioning (`col='category'`).
-
----
-
-## 5. WORKED EXAMPLE 1: Simple Case
-
-**Problem:**  
-Create a annotated correlation matrix heatmap showing pairwise feature correlations for a dataset using `sns.heatmap()`.
-
-**Step-by-Step Solution:**
+You can make your plots look clean and professional with a single line:
 
 ```python
-import numpy as np
-import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-# 01. Create Synthetic DataFrame
-np.random.seed(42)
-data = pd.DataFrame({
-    'Feature_A': np.random.normal(0, 1, 100),
-    'Feature_B': np.random.normal(5, 2, 100),
-    'Target': np.random.normal(10, 5, 100)
-})
-data['Feature_C'] = data['Feature_A'] * 0.8 + np.random.normal(0, 0.5, 100)
-
-# 02. Compute Pairwise Pearson Correlation Matrix (Wide-Form)
-corr_matrix = data.corr()
-
-# 03. Plot Heatmap using Axes-level API
-fig, ax = plt.subplots(figsize=(6, 5), dpi=100)
-sns.heatmap(
-    corr_matrix, 
-    annot=True, 
-    fmt=".2f", 
-    cmap='coolwarm', 
-    vmin=-1.0, 
-    vmax=1.0, 
-    linewidths=0.5,
-    ax=ax
-)
-
-ax.set_title("Pairwise Feature Correlation Matrix", pad=12)
-plt.tight_layout()
-plt.show()
-```
-
----
-
-## 6. WORKED EXAMPLE 2: Realistic Case
-
-**Problem:**  
-Build a complex statistical visualization analyzing model prediction errors across different data drift categories using violin plots and box plot overlays.
-
-```python
-import numpy as np
-import pandas as pd
-import seaborn as sns
-import matplotlib.pyplot as plt
-
-# 1. Create Synthetic Long-Form Dataset
-np.random.seed(42)
-n = 150
-df = pd.DataFrame({
-    'Drift_Level': np.repeat(['Low Drift', 'Medium Drift', 'High Drift'], n),
-    'Model_Variant': np.tile(np.repeat(['Model_v1', 'Model_v2'], n // 2), 3),
-    'Absolute_Error': np.concatenate([
-        np.random.gamma(shape=2, scale=1.0, size=n),      # Low Drift
-        np.random.gamma(shape=3, scale=1.5, size=n),      # Medium Drift
-        np.random.gamma(shape=5, scale=2.5, size=n)       # High Drift
-    ])
-})
-
-# 2. Set Theme Style
+# Choose a clean modern theme
 sns.set_theme(style="whitegrid", palette="muted")
+```
 
-# 3. Create Multi-Variable Split Violin Plot
-fig, ax = plt.subplots(figsize=(10, 6), dpi=100)
+---
 
-sns.violinplot(
-    data=df,
-    x='Drift_Level',
-    y='Absolute_Error',
-    hue='Model_Variant',
-    split=True,            # Split violin halves by hue!
-    inner='quartile',       # Show quartiles inside violin
-    palette={'Model_v1': '#4c72b0', 'Model_v2': '#dd8452'},
-    ax=ax
-)
+## 2. Correlation Heatmap (The Data Scientist's Best Friend)
 
-# 4. Customize Labels and Title
-ax.set_title("Model Prediction Error Distribution Under Data Drift", fontsize=14, fontweight='bold', pad=12)
-ax.set_xlabel("Data Drift Severity Group", fontsize=11)
-ax.set_ylabel("Absolute Error (|y_true - y_pred|)", fontsize=11)
-ax.legend(title="Model Variant", loc='upper left')
+Before training a machine learning model, you want to know which features correlate with each other. A **Heatmap** displays a color-coded matrix of correlation scores:
 
+```python
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+import pandas as pd
+
+# Load sample data
+iris = load_iris(as_frame=True)
+df = iris.frame
+
+# Compute correlation matrix
+corr_matrix = df.iloc[:, :4].corr()
+
+# Create heatmap
+plt.figure(figsize=(6, 4))
+sns.heatmap(corr_matrix, annot=True, cmap="coolwarm", fmt=".2f", linewidths=0.5)
+plt.title("Iris Feature Correlation Matrix")
 plt.tight_layout()
+plt.show()
+```
+- Red means strong positive correlation (as feature 1 rises, feature 2 rises).
+- Blue means negative correlation.
+
+---
+
+## 3. Box Plots (Spotting Outliers and Spread)
+
+A **Box Plot** shows the median, quartiles, and extreme outlier dots across different categories:
+
+```python
+# Load sample tips dataset
+tips = sns.load_dataset("tips")
+
+# Compare total bill distribution across days of the week
+plt.figure(figsize=(6, 4))
+sns.boxplot(data=tips, x="day", y="total_bill", hue="sex")
+plt.title("Bill Amount by Day and Gender")
 plt.show()
 ```
 
 ---
 
-## 7. CORNER CASES & FAILURES
+## 4. Count Plots (Visualizing Category Frequencies)
 
-### 1. Figure-Level vs Axes-Level Subplot Passing
-Passing an `ax=` parameter to a **figure-level** function like `sns.catplot()` or `sns.displot()` raises a `TypeError`.
-```python
-fig, ax = plt.subplots()
-# WRONG: sns.catplot(data=df, x='A', y='B', ax=ax) -> TypeError: unexpected keyword argument 'ax'
-# CORRECT (Axes-level): sns.boxplot(data=df, x='A', y='B', ax=ax)
-```
+Like a bar chart, but Seaborn counts the occurrences for you automatically!
 
-### 2. KDE Bandwidth Oversmoothing
-When data contains sharp spikes or multi-modal distributions, default KDE bandwidth smoothing can obscure true density peaks or extend density curves into impossible negative regions (e.g., negative age or negative price).
 ```python
-# Fix: Adjust bw_adjust or set cut=0
-sns.kdeplot(data=df, x='price', bw_adjust=0.5, cut=0)
+# Load Titanic passenger survival dataset
+titanic = sns.load_dataset("titanic")
+
+# Count how many passengers survived vs died in each passenger class
+plt.figure(figsize=(6, 4))
+sns.countplot(data=titanic, x="class", hue="survived")
+plt.title("Survival Count by Ticket Class")
+plt.show()
 ```
 
 ---
 
-## 8. SUMMARY & CHEAT SHEET
+## 5. Pair Plots (The All-in-One Overview)
 
-| Plot Type | Seaborn Command | Common Parameters |
-|---|---|---|
-| Scatter Plot | `sns.scatterplot(data=df, x='X', y='Y', hue='Cat', style='Cat2')` | `hue`, `style`, `size`, `alpha` |
-| Histogram + KDE | `sns.histplot(data=df, x='X', kde=True, bins=30)` | `kde=True`, `element='step'`, `stat` |
-| Box Plot | `sns.boxplot(data=df, x='Group', y='Val', hue='SubGroup')` | `hue`, `notch=True`, `palette` |
-| Violin Plot | `sns.violinplot(data=df, x='Group', y='Val', split=True)` | `split=True`, `inner='quartile'` |
-| Heatmap | `sns.heatmap(df.corr(), annot=True, cmap='vlag')` | `annot`, `fmt`, `vmin`, `vmax`, `cmap` |
-| Multi-Panel Grid | `sns.catplot(data=df, x='X', y='Y', col='FacetVar', kind='box')` | `col`, `row`, `kind='strip/box/bar'` |
+Want to see scatter plots between **every pair of features** in your dataset all at once?
+Use `sns.pairplot()`:
+
+```python
+# Plots pairwise scatter plots for all numerical columns color-coded by species
+sns.pairplot(df, hue="target", palette="Set2")
+plt.show()
+```
+In one single line of code, you get a full multi-panel overview of your entire dataset!
+
+---
+
+## Key Takeaways for Beginners
+
+- **Seaborn** makes statistical visualization effortless and visually stunning.
+- It works directly with Pandas DataFrames using column names as strings.
+- Use **Heatmaps** to inspect feature correlations.
+- Use **Box plots** to detect outliers and inspect spread.
+- Use **Pair plots** for instant exploratory data analysis across all features.
