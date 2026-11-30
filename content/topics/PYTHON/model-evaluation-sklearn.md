@@ -8,7 +8,11 @@
 
 ## 1. CORE CONCEPT
 
-**Model Evaluation** determines how accurately a trained machine learning model generalizes to unseen data. Proper evaluation protects against two primary modeling traps: **underfitting** (high bias) and **overfitting** (high variance).
+**Model Evaluation** determines how accurately a trained machine learning model generalizes to unseen data.
+
+Proper evaluation protects against two primary modeling traps:
+- **Underfitting** (high bias).
+- **Overfitting** (high variance).
 
 Scikit-learn structures model evaluation into three core pillars:
 1. **Cross-Validation (`cross_val_score`, `StratifiedKFold`):** Partitions data into $K$ non-overlapping folds to compute stable, out-of-fold generalization performance estimates.
@@ -95,19 +99,19 @@ Calculate the Confusion Matrix, Precision, Recall, and $F_1$ Score by hand for a
 
 **Step-by-Step Solution:**
 
-01. **Construct Confusion Matrix Counts:**
+1. **Construct Confusion Matrix Counts:**
     - True Positives ($TP$): Actual=1, Pred=1 $\implies 3$
     - False Negatives ($FN$): Actual=1, Pred=0 $\implies 1$
     - False Positives ($FP$): Actual=0, Pred=1 $\implies 1$
     - True Negatives ($TN$): Actual=0, Pred=0 $\implies 5$
 
-02. **Compute Precision:**
+2. **Compute Precision:**
     $$\text{Precision} = \frac{TP}{TP + FP} = \frac{3}{3 + 1} = \frac{3}{4} = 0.75 \quad (75\%)$$
 
-03. **Compute Recall:**
+3. **Compute Recall:**
     $$\text{Recall} = \frac{TP}{TP + FN} = \frac{3}{3 + 1} = \frac{3}{4} = 0.75 \quad (75\%)$$
 
-04. **Compute $F_1$ Score:**
+4. **Compute $F_1$ Score:**
     $$F_1 = 2 \cdot \frac{0.75 \cdot 0.75}{0.75 + 0.75} = \frac{1.125}{1.50} = 0.75$$
 
 ---

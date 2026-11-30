@@ -8,7 +8,7 @@
 
 ## 1. CORE CONCEPT
 
-**Matplotlib** is the foundation of data visualization in Python. Understanding Matplotlib requires mastering its core structural hierarchy:
+**Matplotlib** is the foundation of data visualization in Python. Understanding it requires mastering its core structural hierarchy:
 - **`Figure` (`fig`):** The top-level canvas object that contains all elements of the graphic, including subplots, legends, titles, and canvas backends.
 - **`Axes` (`ax`):** The individual plot region bounded by coordinate axes. A `Figure` can contain multiple `Axes` objects arranged in grids or custom layouts. Every plotting operation (lines, scatters, bar charts, text) is executed directly on an `Axes` instance.
 - **`Axis` (`ax.xaxis`, `ax.yaxis`):** The number line objects that control ticks, tick labels, axis bounds, and grid lines.

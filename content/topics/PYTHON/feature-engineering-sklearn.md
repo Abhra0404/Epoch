@@ -8,9 +8,11 @@
 
 ## 1. CORE CONCEPT
 
-**Feature Engineering** is the process of using domain knowledge and mathematical transformations to create informative feature representations $\mathbf{X}' = g(\mathbf{X})$ that enhance model performance, expressiveness, and stability.
+**Feature Engineering** uses domain knowledge and mathematical transformations to create informative feature representations $\mathbf{X}' = g(\mathbf{X})$ that enhance model performance, expressiveness, and stability.
 
-While linear models can only fit straight hyperplanes over raw inputs $x_1, x_2$, feature engineering transforms features into non-linear, interactive, or gaussianized spaces where linear separators succeed.
+Linear models can only fit straight hyperplanes over raw inputs $x_1, x_2$.
+
+Feature engineering transforms features into non-linear, interactive, or gaussianized spaces where linear separators succeed.
 
 Scikit-learn provides two main categories of feature engineering tools:
 1. **Feature Generation Transformers:** Construct new synthetic features from original ones (e.g., polynomial combinations $x_1 x_2, x_1^2$, non-linear power transforms $\log(x), \sqrt{x}$, quantile mapping, binning continuous ranges into discrete categories).

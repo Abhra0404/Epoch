@@ -81,16 +81,19 @@ Visualize the core mechanics of GPT:
 
 ## 5. WORKED EXAMPLE 1: Simple Case (300-400 words)
 
-**Problem:**  
+### Problem
+
 Demonstrate how **Causal Attention Masking** alters attention probabilities for a $N=2$ token sequence (`["Deep", "Learning"]`).
 
-**Given:**  
+### Given
+
 - Unscaled dot-product matrix: $\mathbf{A} = \mathbf{Q}\mathbf{K}^T = \begin{bmatrix} 2.0 & 5.0 \\ 1.0 & 3.0 \end{bmatrix}$
 - Scaling factor $\sqrt{d_k} = 1.0$ (for calculation simplicity)
 - Causal Mask Matrix: $\mathbf{M} = \begin{bmatrix} 0 & -\infty \\ 0 & 0 \end{bmatrix}$
 - Exponentials: $e^{1.0} \approx 2.7183$, $e^{3.0} \approx 20.0855$
 
-**Solution steps:**
+### Solution
+
 
 01. **Add Causal Mask $\mathbf{M}$ to unscaled attention matrix $\mathbf{A}$:**
     $$\mathbf{A}_{\text{masked}} = \mathbf{A} + \mathbf{M} = \begin{bmatrix} 2.0 & 5.0 \\ 1.0 & 3.0 \end{bmatrix} + \begin{bmatrix} 0 & -\infty \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 2.0 & -\infty \\ 1.0 & 3.0 \end{bmatrix}$$
@@ -114,17 +117,20 @@ Demonstrate how **Causal Attention Masking** alters attention probabilities for 
 04. **Analyze Result:**  
     Token 1 ("Deep") is forced to assign $0.00\%$ attention weight to future Token 2 ("Learning"). Token 2 attends to both Token 1 ($11.92\%$) and itself ($88.08\%$).
 
-**Answer:**  
+### Answer
+
 Causal masking yields attention matrix $\mathbf{S} = \begin{bmatrix} 1.00 & 0.00 \\ 0.1192 & 0.8808 \end{bmatrix}$.
 
 ---
 
 ## 6. WORKED EXAMPLE 2: Common Variation (300-400 words)
 
-**Problem:**  
+### Problem
+
 Calculate the exact **KV Cache GPU VRAM footprint** (in Gigabytes) required to serve 1 user request generating a $N = 2,000$ token context window on a LLaMA-7B model using FP16 precision.
 
-**Given:**  
+### Given
+
 Model specifications for LLaMA-7B:
 - Hidden layers ($L$): $32$
 - Model embedding dimension ($d_{\text{model}}$): $4,096$
@@ -132,7 +138,8 @@ Model specifications for LLaMA-7B:
 - Sequence length: $N = 2,000$ tokens
 - Formula: $\text{Memory (Bytes)} = 2 \times L \times N \times d_{\text{model}} \times \text{bytes\_per\_num}$
 
-**Solution steps:**
+### Solution
+
 
 01. **Identify terms in the KV Cache memory equation:**
     - Factor $2$: Stores both Key ($\mathbf{K}$) and Value ($\mathbf{V}$) matrices.
@@ -154,7 +161,8 @@ Model specifications for LLaMA-7B:
 05. **Practical Significance:**  
     A single user session with a 2,000-token context consumes $\approx 1.0\text{ GB}$ of GPU VRAM *just for the KV cache*, independent of the model's 14 GB weight footprint. Serving 50 concurrent users requires 50 GB of KV cache VRAM!
 
-**Answer:**  
+### Answer
+
 The KV Cache memory footprint is $\approx 1.05\text{ GB}$ per user sequence.
 
 ---
@@ -173,27 +181,28 @@ The KV Cache memory footprint is $\approx 1.05\text{ GB}$ per user sequence.
 
 ## 8. WHEN TO USE (vs. When NOT to Use) (150-200 words)
 
-**When to Use:**
+### When to Use
 - Autoregressive text generation tasks (chat assistants, code generation, creative writing, story completion).
 - In-context zero-shot and few-shot learning applications without task-specific fine-tuning.
 - Multi-task AI systems driven by natural language prompts.
 
-**When NOT to Use:**
+### When NOT to Use
 - Standalone feature extraction for fixed-text search indexing (where BERT or bi-encoders like SBERT perform better).
 - Extremely low-latency edge applications where storing multi-gigabyte KV Caches violates RAM limits.
 
-**The Boundary:**  
+### The Boundary
+
 If the goal is generating continuous text or following conversational prompts, use **GPT / Decoder-only LLMs**. If the goal is extracting dense semantic embeddings for fixed text search, use **BERT / Encoder models**.
 
 ---
 
 ## 9. CONNECTIONS TO OTHER TOPICS (100-150 words)
 
-**Builds on:**
+### Builds on
 - **Transformer Architecture:** Uses the Decoder block (minus cross-attention) as its foundation.
 - **Self-Attention Mechanism:** Applies causal lower-triangular attention masking.
 
-**Enables:**
+### Enables
 - **LoRA Fine-Tuning:** Efficiently adapting heavy pre-trained GPT weights to custom domains.
 - **Preference Alignment (RLHF / DPO):** Aligning raw GPT base models with human preferences for safety and helpfulness.
 
@@ -201,10 +210,14 @@ If the goal is generating continuous text or following conversational prompts, u
 
 ## 10. REAL-WORLD APPLICATION (200-250 words)
 
-**Industry Use Case:** Enterprise Conversational AI Code Assistant  
+### Industry Use Case
+
+Enterprise Conversational AI Code Assistant
+
 A cloud developer platform deploys a 13-billion parameter GPT model to provide real-time code completions inside code editors.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Model Architecture:** 40-layer Decoder-only Transformer ($d_{\text{model}} = 5120$).
 2. **Pre-training:** Pre-trained on 1.5 trillion tokens of code and technical documentation using Next-Token Prediction.
 3. **High-Throughput Serving:** Deployed using **vLLM** with PagedAttention to manage KV Cache memory dynamically across GPU VRAM.
@@ -220,7 +233,8 @@ A cloud developer platform deploys a 13-billion parameter GPT model to provide r
 **Difficulty:** Hard  
 **Question:** *"Explain the GPT architecture, how Causal Masking enforces autoregressive text generation, how KV Caching optimizes inference latency, and how to calculate KV Cache memory footprint."*
 
-**Expected Answer:**  
+### Expected Answer
+
 GPT is a **Decoder-only** Transformer pre-trained on Next-Token Prediction (Causal Language Modeling: $\max \sum \log P(x_t \mid x_{<t})$). **Causal Masking** adds an upper-triangular matrix filled with $-\infty$ to unscaled attention logits $\frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}} + \mathbf{M}$ before Softmax. Because $\exp(-\infty) = 0$, Softmax assigns $0\%$ attention to future tokens ($x_{t+1} \dots x_N$), forcing the model to generate text autoregressively left-to-right. During inference, **KV Caching** eliminates $O(N^2)$ redundant re-computations by storing past Key and Value tensors in GPU VRAM, allowing the model to compute Q, K, V only for the single new token at step $t$, dropping latency to $O(N)$. **KV Cache Memory** is calculated as $2 \times L \times N \times d_{\text{model}} \times \text{bytes\_per\_num}$.
 
 ---

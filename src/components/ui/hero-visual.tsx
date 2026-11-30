@@ -1,7 +1,4 @@
-"use client";
-
-import { motion } from "motion/react";
-import { useMemo } from "react";
+import type { CSSProperties } from "react";
 
 // ─── Network layout ──────────────────────────────────────────────────
 const LAYERS = [
@@ -74,31 +71,37 @@ function buildGraph(): { nodes: NodeData[]; edges: EdgeData[]; xs: number[] } {
 // ─── Signal pulse dot traveling along an edge ────────────────────────
 function Pulse({ x1, y1, x2, y2, delay }: Omit<EdgeData, "key">) {
   return (
-    <motion.circle
+    <circle
+      className="hero-visual-pulse"
       r={2.4}
-      style={{ fill: "var(--foreground)" }}
-      initial={{ cx: x1, cy: y1, opacity: 0 }}
-      animate={{
-        cx: [x1, x2],
-        cy: [y1, y2],
-        opacity: [0, 0.85, 0.85, 0],
-      }}
-      transition={{
-        duration: 0.85,
-        delay,
-        repeat: Infinity,
-        repeatDelay: 3.2,
-        ease: "easeInOut",
-        times: [0, 0.12, 0.88, 1],
-      }}
-    />
+      fill="var(--foreground)"
+      opacity={0}
+    >
+      <animateMotion
+        path={`M ${x1} ${y1} L ${x2} ${y2}`}
+        dur="4.05s"
+        begin={`${delay}s`}
+        keyPoints="0;1;1"
+        keyTimes="0;0.21;1"
+        calcMode="linear"
+        repeatCount="indefinite"
+      />
+      <animate
+        attributeName="opacity"
+        values="0;0.85;0.85;0;0"
+        keyTimes="0;0.025;0.19;0.215;1"
+        dur="4.05s"
+        begin={`${delay}s`}
+        repeatCount="indefinite"
+      />
+    </circle>
   );
 }
 
 // ─── Floating math formula chips ────────────────────────────────────
 const CHIPS: Array<{
   text: string;
-  style: React.CSSProperties;
+  style: CSSProperties;
   delay: number;
 }> = [
   { text: "∇L(θ)", style: { top: "11%", left: "5%" }, delay: 0 },
@@ -109,13 +112,8 @@ const CHIPS: Array<{
 
 // ─── Main component ──────────────────────────────────────────────────
 export function HeroVisual() {
-  const { nodes, edges, xs } = useMemo(buildGraph, []);
-
-  // Animate every 3rd edge to keep visual clean
-  const pulseEdges = useMemo(
-    () => edges.filter((_, i) => i % 3 === 0),
-    [edges]
-  );
+  const { nodes, edges, xs } = buildGraph();
+  const pulseEdges = edges.filter((_, i) => i % 3 === 0);
 
   return (
     <div
@@ -137,30 +135,20 @@ export function HeroVisual() {
 
       {/* Floating math chips */}
       {CHIPS.map((chip) => (
-        <motion.span
+        <span
           key={chip.text}
-          className="absolute z-20 rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold backdrop-blur-sm"
+          className="hero-visual-chip absolute z-20 rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold backdrop-blur-sm"
           style={{
             ...chip.style,
             borderColor: "var(--border)",
             background: "var(--background)",
             color: "var(--muted-foreground)",
             boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-          }}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: [0, -4, 0] }}
-          transition={{
-            opacity: { delay: chip.delay, duration: 0.5 },
-            y: {
-              delay: chip.delay,
-              duration: 3.8,
-              repeat: Infinity,
-              ease: "easeInOut",
-            },
+            animationDelay: `${chip.delay}s`,
           }}
         >
           {chip.text}
-        </motion.span>
+        </span>
       ))}
 
       {/* Neural Network SVG */}
@@ -196,73 +184,62 @@ export function HeroVisual() {
             <g key={node.id}>
               {/* Pulsing ring on input & output nodes */}
               {isIO && (
-                <motion.circle
+                <circle
+                  className="hero-visual-ring"
                   cx={node.x}
                   cy={node.y}
                   r={R}
                   fill="none"
                   stroke="var(--muted-foreground)"
                   strokeWidth={0.8}
-                  animate={{ r: [R, R + 8], opacity: [0.45, 0] }}
-                  transition={{
-                    duration: 2.4,
-                    delay: node.ni * 0.38,
-                    repeat: Infinity,
-                    ease: "easeOut",
-                  }}
+                  style={{ animationDelay: `${node.ni * 0.38}s` }}
                 />
               )}
 
               {/* Node circle */}
-              <motion.circle
+              <circle
+                className="hero-visual-node"
                 cx={node.x}
                 cy={node.y}
                 r={R}
                 style={{
                   fill: "var(--background)",
                   stroke: "var(--border)",
+                  animationDelay: `${node.li * 0.1 + node.ni * 0.055}s`,
                 }}
                 strokeWidth={1.5}
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 180,
-                  damping: 14,
-                  delay: node.li * 0.1 + node.ni * 0.055,
-                }}
               />
 
               {/* Inner activation dot (hidden nodes only) */}
               {!isIO && (
-                <motion.circle
+                <circle
+                  className="hero-visual-inner-dot"
                   cx={node.x}
                   cy={node.y}
                   r={3.2}
-                  style={{ fill: "var(--muted-foreground)" }}
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{
-                    delay: node.li * 0.1 + node.ni * 0.055 + 0.18,
+                  style={{
+                    fill: "var(--muted-foreground)",
+                    animationDelay: `${node.li * 0.1 + node.ni * 0.055 + 0.18}s`,
                   }}
                 />
               )}
 
               {/* Node label (input + output only) */}
               {node.label && (
-                <motion.text
+                <text
+                  className="hero-visual-label"
                   x={node.li === 0 ? node.x - R - 5 : node.x + R + 5}
                   y={node.y + 4}
                   textAnchor={node.li === 0 ? "end" : "start"}
                   fontSize={9}
                   fontFamily="ui-monospace,SFMono-Regular,monospace"
-                  style={{ fill: "var(--muted-foreground)" }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: node.li * 0.1 + 0.35 }}
+                  style={{
+                    fill: "var(--muted-foreground)",
+                    animationDelay: `${node.li * 0.1 + 0.35}s`,
+                  }}
                 >
                   {node.label}
-                </motion.text>
+                </text>
               )}
             </g>
           );
@@ -270,7 +247,8 @@ export function HeroVisual() {
 
         {/* Layer title labels */}
         {LAYERS.map((layer, li) => (
-          <motion.text
+          <text
+            className="hero-visual-layer-label"
             key={`title-${li}`}
             x={xs[li]}
             y={H - 8}
@@ -279,13 +257,13 @@ export function HeroVisual() {
             letterSpacing={1}
             fontFamily="system-ui,sans-serif"
             fontWeight={600}
-            style={{ fill: "var(--muted-foreground)" }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.7 }}
-            transition={{ delay: 0.5 + li * 0.1 }}
+            style={{
+              fill: "var(--muted-foreground)",
+              animationDelay: `${0.5 + li * 0.1}s`,
+            }}
           >
             {layer.title.toUpperCase()}
-          </motion.text>
+          </text>
         ))}
       </svg>
     </div>

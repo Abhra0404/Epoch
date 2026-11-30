@@ -163,34 +163,36 @@ Laplace smoothing yields $P(\text{Bonus} \mid \text{Ham}) = \frac{1}{15}$, succe
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - Text classification tasks (Spam filtering, Sentiment Analysis, News Topic Categorization).
 - Ultra-high-dimensional datasets ($p > 10,000$) where model training and inference must execute in milliseconds.
 - Small training datasets where simple probabilistic models outperform complex models prone to overfitting.
 
-**When NOT to Use:**
+### When NOT to Use
 - Datasets where input features exhibit strong mutual dependencies or correlations (e.g., highly correlated sensor inputs).
 - Applications requiring highly calibrated, exact posterior probability estimates (Naive Bayes outputs probabilities that tend to cluster aggressively near $0.0$ or $1.0$).
 
-**The Boundary:**  
+### The Boundary
 For sparse text data or fast high-dimensional baselines, use **Naive Bayes**. For dense tabular data with complex feature dependencies, use **Logistic Regression** or **Tree Ensembles**.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Bayes' Theorem:** Uses fundamental conditional probability theory $P(A \mid B) = \frac{P(B \mid A)P(A)}{P(B)}$.
 - **Classification Fundamentals:** Provides a generative probabilistic framework for class predictions.
 
-**Enables:**
+### Enables
 - **Bayesian Inference & Networks:** Expanding naive independence assumptions to complex directed graphical models.
 - **NLP Text Classification Pipelines:** Serving as the standard baseline for TF-IDF text vectorizers.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Enterprise Support Ticket Automated Routing  
+### Industry Use Case: Enterprise Support Ticket Automated Routing
+
 A software company processes 50,000 customer support tickets daily, automatically routing them to specialized support teams (*Billing*, *Technical Bug*, *Account Access*).
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Text Vectorization:** Convert incoming support ticket text into word frequency vectors using a vocabulary of $|V| = 20,000$ words.
 2. **Model Selection:** Train a **Multinomial Naive Bayes** model with Laplace smoothing ($\alpha = 1.0$).
 3. **Execution Speed:** The model trains on 500,000 historical tickets in under 2 seconds.
@@ -205,7 +207,8 @@ A software company processes 50,000 customer support tickets daily, automaticall
 **Difficulty:** Medium  
 **Question:** *"Why is the conditional independence assumption in Naive Bayes called 'naive', why do we sum log-probabilities instead of multiplying raw probabilities, and how does Laplace smoothing fix zero-probabilities?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 The assumption is called "naive" because it assumes all features are completely independent given the class label ($P(x_1, x_2 \mid y) = P(x_1 \mid y)P(x_2 \mid y)$), which is rarely true in real data. We sum log-probabilities ($\ln P(y) + \sum \ln P(x_j \mid y)$) because multiplying hundreds of fractional probabilities causes floating-point underflow (rounding to absolute 0). Laplace smoothing ($\alpha=1$) adds a small constant to numerators and denominators ($P = \frac{\text{Count} + 1}{N + |V|}$), ensuring unseen features receive a small non-zero probability rather than zeroing out the entire calculation.
 
 ## KEY TAKEAWAYS

@@ -9,7 +9,7 @@ export interface TopicItem {
   difficulty: "Beginner" | "Intermediate" | "Advanced";
   readTime: string;
   moduleName: string;
-  subject: "machine-learning" | "deep-learning" | "nlp" | "python-libraries";
+  subject: "machine-learning" | "deep-learning" | "nlp" | "python-libraries" | "generative-ai" | "agentic-ai";
   order: number;
   content: string;
   sections: { id: string; title: string }[];
@@ -20,6 +20,8 @@ const ML_TOPICS_DIR = path.join(TOPICS_DIR, "ML");
 const DL_TOPICS_DIR = path.join(TOPICS_DIR, "DL");
 const NLP_TOPICS_DIR = path.join(TOPICS_DIR, "NLP");
 const PYTHON_TOPICS_DIR = path.join(TOPICS_DIR, "PYTHON");
+const GENAI_TOPICS_DIR = path.join(TOPICS_DIR, "GENAI");
+const AGENTIC_TOPICS_DIR = path.join(TOPICS_DIR, "AGENTIC");
 
 const TOPIC_METADATA_MAP: Record<string, { title: string; difficulty: "Beginner" | "Intermediate" | "Advanced"; readTime: string; order: number }> = {
   "simple-linear-regression": {
@@ -277,15 +279,101 @@ const TOPIC_METADATA_MAP: Record<string, { title: string; difficulty: "Beginner"
     readTime: "17 mins read",
     order: 307,
   },
+  // ── Generative AI Topics ───────────────────────
+  "intro-to-genai": {
+    title: "Intro to GenAI",
+    difficulty: "Beginner",
+    readTime: "14 mins read",
+    order: 400,
+  },
+  "rag-systems": {
+    title: "Retrieval-Augmented Generation (RAG)",
+    difficulty: "Intermediate",
+    readTime: "20 mins read",
+    order: 401,
+  },
+  "prompt-engineering": {
+    title: "Prompt Engineering",
+    difficulty: "Beginner",
+    readTime: "16 mins read",
+    order: 402,
+  },
+  "langchain": {
+    title: "LangChain Framework",
+    difficulty: "Intermediate",
+    readTime: "18 mins read",
+    order: 403,
+  },
+  "tool-calling": {
+    title: "Tool Calling & Function Calling",
+    difficulty: "Intermediate",
+    readTime: "18 mins read",
+    order: 404,
+  },
+  "multimodal-generation": {
+    title: "Multimodal Generation",
+    difficulty: "Advanced",
+    readTime: "20 mins read",
+    order: 405,
+  },
+  // ── Agentic AI Topics ──────────────────────────
+  "langgraph": {
+    title: "LangGraph",
+    difficulty: "Advanced",
+    readTime: "22 mins read",
+    order: 500,
+  },
+  "sequential-workflow": {
+    title: "Sequential Workflow",
+    difficulty: "Beginner",
+    readTime: "14 mins read",
+    order: 501,
+  },
+  "parallel-workflow": {
+    title: "Parallel Workflow",
+    difficulty: "Intermediate",
+    readTime: "16 mins read",
+    order: 502,
+  },
+  "conditional-workflow": {
+    title: "Conditional Workflow",
+    difficulty: "Intermediate",
+    readTime: "16 mins read",
+    order: 503,
+  },
+  "iterative-workflow": {
+    title: "Iterative Workflow",
+    difficulty: "Intermediate",
+    readTime: "18 mins read",
+    order: 504,
+  },
+  "human-in-the-loop": {
+    title: "Human in the Loop",
+    difficulty: "Intermediate",
+    readTime: "16 mins read",
+    order: 505,
+  },
+  "agent-orchestration": {
+    title: "Agent Orchestration",
+    difficulty: "Advanced",
+    readTime: "20 mins read",
+    order: 506,
+  },
+  "multi-agent-systems": {
+    title: "Multi-Agent Systems",
+    difficulty: "Advanced",
+    readTime: "24 mins read",
+    order: 507,
+  },
 };
 
 export function getAllTopicSlugs(): string[] {
   try {
     const slugs: string[] = [];
-    const dirsToCheck = [ML_TOPICS_DIR, TOPICS_DIR, DL_TOPICS_DIR, NLP_TOPICS_DIR, PYTHON_TOPICS_DIR];
+    const dirsToCheck = [ML_TOPICS_DIR, TOPICS_DIR, DL_TOPICS_DIR, NLP_TOPICS_DIR, PYTHON_TOPICS_DIR, GENAI_TOPICS_DIR, AGENTIC_TOPICS_DIR];
     for (const dir of dirsToCheck) {
-      if (fs.existsSync(dir)) {
-        const files = fs.readdirSync(dir);
+      if (fs.existsSync(/*turbopackIgnore: true*/ dir)) {
+        const files = fs.readdirSync(/*turbopackIgnore: true*/ dir);
         for (const file of files) {
           if (file.endsWith(".md")) {
             const slug = file.replace(/\.md$/, "");
@@ -304,15 +392,17 @@ export function getAllTopicSlugs(): string[] {
 
 export function getTopicData(slug: string): TopicItem | null {
   const meta = TOPIC_METADATA_MAP[slug];
-  // Check ML subfolder first, then root topics, DL, NLP, and PYTHON subfolders
+  // Check subfolders
   const mlSubPath = path.join(ML_TOPICS_DIR, `${slug}.md`);
   const mlRootPath = path.join(TOPICS_DIR, `${slug}.md`);
   const dlPath = path.join(DL_TOPICS_DIR, `${slug}.md`);
   const nlpPath = path.join(NLP_TOPICS_DIR, `${slug}.md`);
   const pythonPath = path.join(PYTHON_TOPICS_DIR, `${slug}.md`);
+  const genaiPath = path.join(GENAI_TOPICS_DIR, `${slug}.md`);
+  const agenticPath = path.join(AGENTIC_TOPICS_DIR, `${slug}.md`);
 
   let content = "";
-  let subject: "machine-learning" | "deep-learning" | "nlp" | "python-libraries" = "machine-learning";
+  let subject: "machine-learning" | "deep-learning" | "nlp" | "python-libraries" | "generative-ai" | "agentic-ai" = "machine-learning";
   if (fs.existsSync(mlSubPath)) {
     content = fs.readFileSync(mlSubPath, "utf8");
   } else if (fs.existsSync(mlRootPath)) {
@@ -326,6 +416,12 @@ export function getTopicData(slug: string): TopicItem | null {
   } else if (fs.existsSync(pythonPath)) {
     content = fs.readFileSync(pythonPath, "utf8");
     subject = "python-libraries";
+  } else if (fs.existsSync(genaiPath)) {
+    content = fs.readFileSync(genaiPath, "utf8");
+    subject = "generative-ai";
+  } else if (fs.existsSync(agenticPath)) {
+    content = fs.readFileSync(agenticPath, "utf8");
+    subject = "agentic-ai";
   } else {
     return null;
   }
@@ -344,7 +440,7 @@ export function getTopicData(slug: string): TopicItem | null {
     learningOutcomes = outcomesMatch[1].trim();
   }
 
-  // Extract section headers (## 1. CORE CONCEPT, ## 2. THE PROBLEM IT SOLVES, etc.)
+  // Extract section headers
   const sectionRegex = /^##\s+(.+)$/gm;
   const sections: { id: string; title: string }[] = [];
   let match;
@@ -365,7 +461,7 @@ export function getTopicData(slug: string): TopicItem | null {
     learningOutcomes,
     difficulty: meta ? meta.difficulty : "Intermediate",
     readTime: meta ? meta.readTime : "12 mins read",
-    moduleName: subject === "python-libraries" ? "Python & ML Tooling" : subject === "nlp" ? "NLP & Transformer Models" : subject === "deep-learning" ? "Deep Learning & Neural Networks" : "Machine Learning Foundations",
+    moduleName: subject === "agentic-ai" ? "Agentic AI & Multi-Agent Workflows" : subject === "generative-ai" ? "Generative AI Systems" : subject === "python-libraries" ? "Python & ML Tooling" : subject === "nlp" ? "NLP & Transformer Models" : subject === "deep-learning" ? "Deep Learning & Neural Networks" : "Machine Learning Foundations",
     subject,
     order: meta ? meta.order : 99,
     content,

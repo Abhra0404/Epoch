@@ -147,36 +147,38 @@ For $\lambda = 1.0$, $w_{\text{Lasso}} = 2.0$. For $\lambda = 3.5$, $w_{\text{La
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use Ridge ($L_2$):**
+### When to Use Ridge ($L_2$)
 - You have many features that are highly correlated (multicollinearity).
 - You believe most features contribute small amounts of true signal to the target.
 
-**When to Use Lasso ($L_1$):**
+### When to Use Lasso ($L_1$)
 - You have high-dimensional datasets with many sparse or irrelevant features ($p \gg n$).
 - You require a clean, sparse model for easy feature selection and production efficiency.
 
-**When NOT to Use:**
+### When NOT to Use
 - Simple, small datasets ($n \gg p$) with non-correlated features where unregularized OLS performs well without bias.
 
-**The Boundary:**  
+### The Boundary
 If feature selection is required, use **Lasso**. If features are highly correlated, use **Ridge**. If you need both simultaneously, use **ElasticNet** ($L_1 + L_2$).
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Multiple Linear Regression:** Adds penalty constraints directly onto OLS matrix formulations.
 - **Bias-Variance Tradeoff:** Explicitly increases bias to dramatically lower model variance.
 
-**Enables:**
+### Enables
 - **ElasticNet Regression:** Blends $L_1$ and $L_2$ penalties into a single hybrid objective function.
 - **Weight Decay in Neural Networks:** $L_2$ regularization applied directly to deep learning network weights during gradient descent.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Genomic Biomarker Discovery  
+### Industry Use Case: Genomic Biomarker Discovery
+
 A medical research lab analyzes gene expression profiles to predict patient drug response rates.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Data Dimensions:** The dataset contains $n = 200$ patient samples but $p = 20,000$ gene expression markers ($p \gg n$). Unregularized OLS cannot be computed because $(\mathbf{X}^T\mathbf{X})$ is non-invertible.
 2. **Model Choice:** The team chooses **Lasso Regression** because most genes are irrelevant noise, and only a few key biomarkers dictate drug response.
 3. **Hyperparameter Tuning:** Cross-validation selects an optimal penalty parameter $\lambda = 0.25$.
@@ -188,7 +190,8 @@ A medical research lab analyzes gene expression profiles to predict patient drug
 **Difficulty:** Hard  
 **Question:** *"Why does Lasso ($L_1$) regularization produce sparse models with exact zeros, whereas Ridge ($L_2$) only shrinks weights close to zero?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 Geometrically, the $L_1$ penalty constraint forms a diamond shape with sharp corners located directly on the coordinate axes ($|\beta_1| + |\beta_2| \le s$). As the elliptical OLS loss contours expand, they are statistically far more likely to intersect one of these sharp corners first, forcing the non-intersecting coordinate to equal exactly zero. Conversely, the $L_2$ penalty forms a smooth, round sphere ($\beta_1^2 + \beta_2^2 \le s$) with no corners; the expanding loss ellipse touches the smooth circle tangentially, shrinking weights proportionally without hitting zero.
 
 ## KEY TAKEAWAYS

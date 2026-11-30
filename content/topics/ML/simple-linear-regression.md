@@ -152,37 +152,39 @@ The model is $\hat{y} = 12 - 3.5x$. Base sleep with zero screen time is $12$ hou
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - You want to predict a continuous numerical value using a single continuous feature.
 - Visual inspection of a scatter plot confirms a clear linear trend.
 - Model interpretability is critical (stakeholders need to understand the exact numerical effect of the slope).
 - You need a fast, low-compute baseline model.
 
-**When NOT to Use:**
+### When NOT to Use
 - The relationship is non-linear (e.g., exponential growth or U-shaped curves).
 - The target output is categorical (e.g., predicting "Pass" vs. "Fail"—use Logistic Regression instead).
 - Your dataset contains severe unhandled outliers that disproportionately pull the OLS line.
 
-**The Boundary:**  
+### The Boundary
 Check your **residual plot** (residuals plotted against fitted values). If residuals scatter randomly around zero with constant width, Linear Regression is appropriate. If you see a curved or trumpet-like funnel shape, the linear assumption is violated.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Cartesian Coordinates & Slope-Intercept Equation:** Uses $y = mx + c$ geometry as the primary predictive architecture.
 - **Covariance and Variance:** The slope formula $\beta_1$ is directly equivalent to sample covariance divided by sample variance ($\frac{\text{Cov}(x,y)}{\text{Var}(x)}$).
 
-**Enables:**
+### Enables
 - **Multiple Linear Regression:** Expands the input dimension from a single feature $x$ to a vector of features $(x_1, x_2, \dots, x_p)$.
 - **Gradient Descent:** Serves as the primary toy problem for learning iterative loss optimization algorithms.
 - **Logistic Regression:** Uses the same linear combination $\beta_0 + \beta_1 x$ and wraps it inside a sigmoid function for probability classification.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Real Estate Rental Price Estimation  
+### Industry Use Case: Real Estate Rental Price Estimation
+
 A property technology platform wants to provide instant rental estimates based on apartment floor area.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Data Collection:** The team pulls recent lease records for 1-bedroom apartments in a specific neighborhood, extracting square footage ($x$) and monthly rent ($y$).
 2. **Model Training:** Using OLS, the system fits historical records and learns:
    $$\hat{y} = 450 + 1.75x$$
@@ -196,7 +198,8 @@ A property technology platform wants to provide instant rental estimates based o
 **Difficulty:** Medium  
 **Question:** *"Why does Ordinary Least Squares minimize the sum of squared vertical errors instead of the sum of absolute errors ($|y - \hat{y}|$) or perpendicular distances?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 OLS minimizes vertical errors because $x$ is assumed to be an error-free independent variable, making prediction error exist strictly along the $y$-axis. Squaring the errors rather than taking absolute values provides two key advantages: it penalizes large errors disproportionately, and mathematically, the squared loss function is continuously differentiable everywhere, allowing us to derive closed-form analytical solutions ($\beta_1, \beta_0$) without iterative optimization.
 
 ## KEY TAKEAWAYS

@@ -37,5 +37,12 @@ export default async function MachineLearningTopicPage({ params }: PageProps) {
     notFound();
   }
 
-  return <NotesClientView topics={topics} currentSlug={slug} subject="machine-learning" subjectTitle="Machine Learning" />;
+  return (
+    <NotesClientView
+      topics={topics}
+      currentSlug={slug}
+      subject="machine-learning"
+      subjectTitle="Machine Learning Foundations"
+    />
+  );
 }

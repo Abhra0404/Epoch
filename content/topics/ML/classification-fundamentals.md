@@ -149,35 +149,37 @@ The model predicts Class 1 (Dog) with a maximum logit score of $3.8$.
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - Target variable consists of discrete categories or classes (e.g., Yes/No, Low/Medium/High risk, Disease Diagnosis).
 - Outputs require probability scores for decision-making under risk.
 - You need clear decision boundaries separating feature space.
 
-**When NOT to Use:**
+### When NOT to Use
 - Target variable is continuous and unbounded (e.g., stock prices, temperature, house value—use Regression).
 - Target categories possess fine-grained numerical continuity where rounding loses critical information.
 
-**The Boundary:**  
+### The Boundary
 If the target is a discrete label or countable distinct set, use **Classification**. If the target is a continuous real number on a continuous scale, use **Regression**.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Basic Probability:** Concepts of conditional probability $P(y \mid \mathbf{x})$ and decision thresholds.
 - **Cartesian Geometry:** Defines geometric decision boundaries in $p$-dimensional feature space.
 
-**Enables:**
+### Enables
 - **Logistic Regression:** The foundational linear model for binary classification.
 - **Classification Evaluation (Confusion Matrix, ROC-AUC):** Frameworks to evaluate classification models.
 - **Multi-Class Neural Networks (Softmax):** Scaling binary decisions to thousands of classes.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Automated Medical Screening for Diabetic Retinopathy  
+### Industry Use Case: Automated Medical Screening for Diabetic Retinopathy
+
 An eye clinic chain deploys an AI system to screen patient eye scans for signs of blindness-inducing retinopathy ($0=\text{Healthy}, 1=\text{Retinopathy}$).
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Model Goal:** Input high-resolution retinal scan features ($\mathbf{x}$) and output probability of disease presence $P(y=1 \mid \mathbf{x})$.
 2. **Setting Decision Threshold:** Standard threshold $\tau = 0.50$ is deemed unsafe because missing a sick patient (False Negative) causes permanent blindness.
 3. **Threshold Tuning:** The medical team lowers the decision threshold to $\tau = 0.15$.
@@ -191,7 +193,8 @@ An eye clinic chain deploys an AI system to screen patient eye scans for signs o
 **Difficulty:** Easy  
 **Question:** *"Why is standard Linear Regression mathematically inappropriate for solving binary classification problems?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 Linear Regression is inappropriate for binary classification for two main reasons. First, linear outputs are unbounded ($-\infty$ to $+\infty$), producing predictions below $0$ or above $1$ that cannot be interpreted as valid probabilities. Second, Linear Regression minimizes squared vertical errors; adding extreme, highly-confident positive outliers far away from the decision threshold tilts the fitted line unnecessarily, shifting the decision boundary and causing misclassifications on previously correct samples.
 
 ## KEY TAKEAWAYS

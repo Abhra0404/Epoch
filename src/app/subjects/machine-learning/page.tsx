@@ -12,5 +12,12 @@ export default function MachineLearningSubjectPage() {
   const topics = allTopics.filter((t) => t.subject === "machine-learning");
   const defaultSlug = topics[0]?.slug || "simple-linear-regression";
 
-  return <NotesClientView topics={topics} currentSlug={defaultSlug} subject="machine-learning" subjectTitle="Machine Learning" />;
+  return (
+    <NotesClientView
+      topics={topics}
+      currentSlug={defaultSlug}
+      subject="machine-learning"
+      subjectTitle="Machine Learning Foundations"
+    />
+  );
 }

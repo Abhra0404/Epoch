@@ -150,34 +150,36 @@ Large $C$ forces hard margins and overfits outliers; small $C$ creates soft marg
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - High-dimensional feature spaces ($p > N$), such as text classification, TF-IDF documents, or gene expression microarrays.
 - Complex datasets where a clear, distinct margin of separation exists between classes.
 - Datasets requiring non-linear decision boundaries (using the Kernel Trick).
 
-**When NOT to Use:**
+### When NOT to Use
 - Massive datasets with millions of rows ($N > 500,000$), because solving the SVM dual quadratic programming problem scales between $O(N^2)$ and $O(N^3)$ computational time.
 - Applications requiring direct, calibrated probability outputs (SVMs output raw geometric distances, not probabilities).
 
-**The Boundary:**  
+### The Boundary
 If feature count $p$ is high relative to sample size $N$ (e.g., $p=10,000, N=500$), use **SVM**. If sample size $N$ is massive ($N > 500,000$), use **Logistic Regression** or **LightGBM**.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Classification Fundamentals:** Provides a maximum-margin framework for binary decisions.
 - **Convex Optimization & Lagrange Multipliers:** Converts primal margin equations into dual form.
 
-**Enables:**
+### Enables
 - **Linear, Polynomial, and RBF Kernels:** Extends SVM to non-linear spaces using the Kernel Trick.
 - **Support Vector Regression (SVR):** Adapts maximum-margin concepts to continuous target estimation using $\epsilon$-insensitive loss.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Bioinformatics Cancer Subtype Microarray Classification  
+### Industry Use Case: Bioinformatics Cancer Subtype Microarray Classification
+
 A medical research institution classifies tumor tissue samples into cancer subtypes based on gene expression profiles.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Dataset Characteristics:** The dataset contains $N = 300$ patient biopsies, but each sample measures $p = 25,000$ gene expression markers ($p \gg N$).
 2. **Pre-processing:** Apply Standard Scaling to all 25,000 gene features.
 3. **Model Training:** Train a Linear Soft-Margin **SVM** (`SVC(kernel='linear', C=1.0)`).
@@ -190,7 +192,8 @@ A medical research institution classifies tumor tissue samples into cancer subty
 **Difficulty:** Hard  
 **Question:** *"How is the SVM margin width $\frac{2}{\|\mathbf{w}\|}$ derived, what are Support Vectors mathematically, and why is SVM effective in high-dimensional spaces where $p \gg N$?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 The margin boundaries are defined as $\mathbf{w}^T\mathbf{x} + b = \pm 1$. The perpendicular distance from the origin to a plane $\mathbf{w}^T\mathbf{x} + b = c$ is $\frac{c}{\|\mathbf{w}\|}$. Subtracting the negative boundary distance ($-\frac{1}{\|\mathbf{w}\|}$) from the positive boundary distance ($\frac{1}{\|\mathbf{w}\|}$) yields a total margin width of $\frac{2}{\|\mathbf{w}\|}$. **Support Vectors** are data points lying on the margin boundaries where Lagrange multipliers $\alpha_i > 0$. In dual form, SVM optimization depends only on dot products between samples ($\mathbf{x}_i^T\mathbf{x}_j$), forming an $N \times N$ matrix. When $p \gg N$, computational complexity scales with sample size $N$ rather than feature count $p$, preventing the curse of dimensionality.
 
 ## KEY TAKEAWAYS

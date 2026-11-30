@@ -8,9 +8,15 @@
 
 ## 1. CORE CONCEPT
 
-In practical machine learning, raw datasets consist of mixed data types (continuous numerical values, ordinal categories, nominal strings) with missing entries (`NaN`). Converting raw data into clean model-ready arrays requires chaining multiple sequential processing steps: missing value imputation, categorical encoding, non-linear scaling, and feature selection.
+In practical machine learning, raw datasets consist of mixed data types (continuous numerical values, ordinal categories, nominal strings) with missing entries (`NaN`).
 
-A **Preprocessing Pipeline** orchestrates these heterogeneous steps into a unified, stateful execution graph. 
+Converting raw data into clean model-ready arrays requires chaining multiple sequential processing steps:
+- Missing value imputation.
+- Categorical encoding.
+- Non-linear scaling.
+- Feature selection.
+
+A **Preprocessing Pipeline** orchestrates these heterogeneous steps into a unified, stateful execution graph.
 
 Scikit-learn provides two foundational pipeline tools:
 1. **`Pipeline`:** Chains sequential transformers where the output of step $k$ becomes the input to step $k+1$, ending in a final estimator.

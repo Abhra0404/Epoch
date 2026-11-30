@@ -8,7 +8,9 @@
 
 ## 1. CORE CONCEPT
 
-**Scikit-learn** (`sklearn`) is the flagship Machine Learning library in Python for classical statistical modeling. The centerpiece of Scikit-learn's architecture is its **Unified Estimator API**, built around object-oriented design principles consistency, inspection, and composition.
+**Scikit-learn** (`sklearn`) is the flagship Machine Learning library in Python for classical statistical modeling.
+
+The centerpiece of Scikit-learn's architecture is its **Unified Estimator API**, built around object-oriented design principles: consistency, inspection, and composition.
 
 Every machine learning algorithm or data transformer in Scikit-learn implements a standard interface:
 - **Estimators (`fit`):** Learn parameters from training data $\mathbf{X}$ (and optionally targets $\mathbf{y}$). Learned state parameters are stored directly on the object with trailing underscores (e.g., `model.coef_`, `scaler.mean_`).
@@ -91,12 +93,12 @@ Using Scikit-learn's `StandardScaler`, calculate the learned mean ($\mu$) and st
 
 **Step-by-Step Solution:**
 
-01. **Execute `.fit(X_train)` to Learn Parameters:**
+1. **Execute `.fit(X_train)` to Learn Parameters:**
     $$\mu = \text{scaler.mean\_} = \frac{2.0 + 4.0 + 6.0}{3} = \frac{12.0}{3} = 4.0$$
     $$\sigma^2 = \text{scaler.var\_} = \frac{(2-4)^2 + (4-4)^2 + (6-4)^2}{3} = \frac{4 + 0 + 4}{3} = \frac{8}{3} \approx 2.6667$$
     $$\sigma = \text{scaler.scale\_} = \sqrt{2.6667} \approx 1.6330$$
 
-02. **Execute `.transform(X_test)` on Test Point $x = 8.0$:**
+2. **Execute `.transform(X_test)` on Test Point $x = 8.0$:**
     $$x_{\text{scaled}} = \frac{x - \mu}{\sigma} = \frac{8.0 - 4.0}{1.6330} = \frac{4.0}{1.6330} \approx 2.4495$$
 
 ---

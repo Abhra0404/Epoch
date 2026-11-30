@@ -54,71 +54,50 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
     return result;
   };
 
-  const renderMathInText = (text: string): string => {
-    // Display math: $$...$$
-    let result = text.replace(/\$\$([\s\S]*?)\$\$/g, (match, formula) => {
-      try {
-        // Decode HTML entities before passing to KaTeX
-        const decodedFormula = decodeHTMLEntities(formula);
-        return katex.renderToString(decodedFormula, {
-          displayMode: true,
-          throwOnError: false,
-          output: "html",
-        });
-      } catch (e) {
-        return match;
-      }
-    });
+  const renderMathInText = (text: string) => {
+    const renderedMath: string[] = [];
 
-    // Inline math: $...$ (but not $$)
-    // Updated pattern to handle LaTeX with escaped newlines (\\) in cases/arrays
-    result = result.replace(/(?<!\$)\$([^\$]+?)\$(?!\$)/g, (match, formula) => {
-      // Don't process if it contains actual newlines not part of LaTeX
-      if (formula.includes("\n") && !formula.includes("\\\\")) return match;
-      try {
-        // Decode HTML entities before passing to KaTeX
-        const decodedFormula = decodeHTMLEntities(formula);
-        return katex.renderToString(decodedFormula, {
-          displayMode: false,
-          throwOnError: false,
-          output: "html",
-        });
-      } catch (e) {
-        return match;
-      }
-    });
+    const replaceMath = (
+      source: string,
+      pattern: RegExp,
+      displayMode: boolean
+    ) =>
+      source.replace(pattern, (match, formula: string) => {
+        if (!displayMode && formula.includes("\n") && !formula.includes("\\\\")) {
+          return match;
+        }
 
-    // LaTeX display: \[...\]
-    result = result.replace(/\\\[([\s\S]*?)\\\]/g, (match, formula) => {
-      try {
-        // Decode HTML entities before passing to KaTeX
-        const decodedFormula = decodeHTMLEntities(formula);
-        return katex.renderToString(decodedFormula, {
-          displayMode: true,
-          throwOnError: false,
-          output: "html",
-        });
-      } catch (e) {
-        return match;
-      }
-    });
+        const placeholder = `EPOCHMATHPLACEHOLDER${renderedMath.length}TOKEN`;
+        renderedMath.push(
+          katex.renderToString(decodeHTMLEntities(formula), {
+            displayMode,
+            throwOnError: false,
+            output: "html",
+          })
+        );
+        return placeholder;
+      });
 
-    // LaTeX inline: \(...\)
-    result = result.replace(/\\\((.*?)\\\)/g, (match, formula) => {
-      try {
-        // Decode HTML entities before passing to KaTeX
-        const decodedFormula = decodeHTMLEntities(formula);
-        return katex.renderToString(decodedFormula, {
-          displayMode: false,
-          throwOnError: false,
-          output: "html",
-        });
-      } catch (e) {
-        return match;
+    let markdown = replaceMath(text, /\$\$([\s\S]+?)\$\$/g, true);
+    markdown = replaceMath(markdown, /\\\[([\s\S]+?)\\\]/g, true);
+    markdown = markdown.replace(
+      /(?<!\\)(?<!\$)\$((?:\\\$|[^$])+?)(?<!\\)\$(?!\$)/g,
+      (match, formula: string) => {
+        if (formula.includes("\n") && !formula.includes("\\\\")) return match;
+        const placeholder = `EPOCHMATHPLACEHOLDER${renderedMath.length}TOKEN`;
+        renderedMath.push(
+          katex.renderToString(decodeHTMLEntities(formula), {
+            displayMode: false,
+            throwOnError: false,
+            output: "html",
+          })
+        );
+        return placeholder;
       }
-    });
+    );
+    markdown = replaceMath(markdown, /\\\(([\s\S]+?)\\\)/g, false);
 
-    return result;
+    return { markdown, renderedMath };
   };
 
   const renderMarkdown = async (mdText: string) => {
@@ -134,10 +113,12 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
         .replace(/(#+\s+.*?)\s*\(\d+\s*words\s*max\)/gi, "$1")
         .replace(/(#+\s+.*?)\s*\([^)]*words[^)]*\)/gi, "$1");
 
-      let parsed = await marked.parse(cleanedMd);
-      
-      // Process LaTeX formulas
-      parsed = renderMathInText(parsed);
+      const { markdown, renderedMath } = renderMathInText(cleanedMd);
+      let parsed = await marked.parse(markdown);
+      parsed = parsed.replace(
+        /EPOCHMATHPLACEHOLDER(\d+)TOKEN/g,
+        (placeholder, index: string) => renderedMath[Number(index)] ?? placeholder
+      );
 
       // Sanitize HTML
       const sanitized = DOMPurify.sanitize(parsed, {
@@ -302,10 +283,14 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
           border-top: 1px solid var(--border, #e0e0e0);
         }
 
+        .markdown-content hr + h2 {
+          border-top: none;
+        }
+
         .markdown-content h3 {
           font-size: 18px;
           font-weight: 600;
-          margin: 1.5rem 0 0.6rem;
+          margin: 1rem 0 0.4rem;
         }
 
         .markdown-content h4 {

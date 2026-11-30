@@ -142,34 +142,36 @@ The algorithm selects **Candidate Split A** as the Best Split because it yields 
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - Building CART decision trees or Random Forests (default criterion in scikit-learn's `DecisionTreeClassifier`).
 - Large-scale datasets where computational speed and training time are critical.
 - Binary and multi-class classification split evaluation.
 
-**When NOT to Use:**
+### When NOT to Use
 - Building decision trees using the C4.5 algorithm (which specifically requires Entropy and Gain Ratio).
 - Evaluating continuous target variables in regression trees (which use Mean Squared Error or Mean Absolute Error instead of Gini Impurity).
 
-**The Boundary:**  
+### The Boundary
 For classification trees, use **Gini Impurity** as the default choice for speed. If you need strict information-theoretic compatibility with legacy C4.5 models, switch to **Entropy**.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Decision Tree Fundamentals:** Serves as the default mathematical criterion for node splitting in CART.
 - **Entropy and Information Gain:** Provides a faster polynomial alternative to logarithmic entropy calculations.
 
-**Enables:**
+### Enables
 - **CART Algorithm:** Powers the full Classification and Regression Tree architecture.
 - **Random Forests & Gradient Boosting:** Evaluates thousands of feature splits per second across ensemble tree models.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** E-Commerce Real-Time Fraud Prevention Engine  
+### Industry Use Case: E-Commerce Real-Time Fraud Prevention Engine
+
 An online payment processor builds a real-time transaction screening engine evaluating 10,000 transactions per second ($0=\text{Legitimate}, 1=\text{Fraud}$).
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Performance Constraint:** The model must evaluate transaction features and return a decision within 10 milliseconds.
 2. **Criterion Selection:** Benchmark tests compare decision tree training speed:
    - `criterion='entropy'` takes $45$ seconds to fit on 1 million rows.
@@ -183,7 +185,8 @@ An online payment processor builds a real-time transaction screening engine eval
 **Difficulty:** Medium  
 **Question:** *"What is the mathematical definition of Gini Impurity, and why do modern decision tree libraries like scikit-learn use Gini Impurity as the default splitting criterion over Entropy?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 Gini Impurity is defined as $\text{Gini}(S) = 1 - \sum_{k=1}^{K} p_k^2$, measuring the probability of incorrectly classifying a randomly chosen sample if it were randomly labeled according to the node's class distribution. Modern libraries use Gini Impurity as the default criterion over Entropy because Gini replaces logarithmic computations ($\log_2$) with simple squaring and subtraction operations. Because logarithm evaluations are computationally expensive, Gini Impurity executes significantly faster while producing identical feature splits over $98\%$ of the time.
 
 ## KEY TAKEAWAYS

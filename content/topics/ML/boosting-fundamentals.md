@@ -144,33 +144,35 @@ The Stage 1 pseudo-residuals are $\mathbf{r}_1 = [-10, 0, +10]$.
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - Maximizing predictive accuracy on tabular datasets is the highest priority (e.g., competitive machine learning).
 - Base models underfit the data (high bias).
 - You are using modern optimized gradient boosting libraries (**XGBoost**, **LightGBM**, **CatBoost**).
 
-**When NOT to Use:**
+### When NOT to Use
 - Datasets contain heavy uncleaned label noise or extreme outliers (AdaBoost continuously inflates outlier weights, destroying performance).
 - Low-latency parallel training is mandatory (Boosting must train sequentially, tree $m$ depends on tree $m-1$).
 
-**The Boundary:**  
+### The Boundary
 If training speed and robustness to noise are priority, use **Random Forest**. If raw competitive predictive accuracy on clean tabular data is required, use **Gradient Boosting (XGBoost/LightGBM)**.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Ensemble Learning and Bagging:** Provides the broader ensemble framework contrasting parallel vs. sequential learning.
 - **Gradient Descent:** Supplies the optimization mechanics for Gradient Boosting.
 
-**Enables:**
+### Enables
 - **XGBoost / LightGBM / CatBoost:** Highly optimized, scalable implementations of Gradient Boosted Decision Trees featuring system-level optimizations and regularization.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Search Engine Query Relevance Ranking (Learning to Rank)  
+### Industry Use Case: Search Engine Query Relevance Ranking (Learning to Rank)
+
 A web search engine ranks millions of candidate web pages in response to user search queries.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Challenge:** Search relevance depends on complex non-linear combinations of hundreds of features (keyword match, domain authority, user click-through history).
 2. **Model Selection:** The engineering team deploys a **Gradient Boosted Decision Tree (GBDT)** model using LambdaMART loss.
 3. **Training Execution:**
@@ -185,7 +187,8 @@ A web search engine ranks millions of candidate web pages in response to user se
 **Difficulty:** Hard  
 **Question:** *"Compare Bagging and Boosting across three dimensions: base learner training, primary error component reduced (bias vs. variance), and sensitivity to noisy data."*
 
-**Expected Answer:**  
+### Expected Answer
+
 1. **Base Learner Training:** Bagging trains base models independently in parallel on bootstrap samples. Boosting trains base models sequentially in series, where each model fits the errors/residuals of preceding models.
 2. **Error Component Reduced:** Bagging reduces **variance** by averaging independent high-variance deep trees. Boosting reduces **bias** by combining sequential low-variance shallow stumps into a complex additive model.
 3. **Noise Sensitivity:** Bagging is highly robust to noise because bootstrap averaging smooths out individual outlier errors. Boosting is highly sensitive to noisy data because it sequentially increases sample weights or fits pseudo-residuals on misclassified outliers, risking overfitting to noise.

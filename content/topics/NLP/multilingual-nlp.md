@@ -83,10 +83,12 @@ Visualize the multilingual embedding space:
 
 ## 5. WORKED EXAMPLE 1: Simple Case (300-400 words)
 
-**Problem:**  
+### Problem
+
 Calculate the **Tokenization Fertility Rate** for an English and an Arabic sentence using a multilingual BPE tokenizer, and analyze why Arabic has higher fertility.
 
-**Given:**  
+### Given
+
 Tokenization outputs from a multilingual tokenizer:
 
 | Language | Input Sentence | Tokens Produced |
@@ -94,7 +96,8 @@ Tokenization outputs from a multilingual tokenizer:
 | English | "I love machine learning" | `["I", "▁love", "▁machine", "▁learning"]` → 4 tokens |
 | Arabic | "أنا أحب تعلم الآلة" (same meaning) | `["▁أنا", "▁أ", "##حب", "▁تعلم", "▁الآ", "##لة"]` → 6 tokens |
 
-**Solution steps:**
+### Solution
+
 
 01. **Count words and tokens for English:**
     - Words: `"I"`, `"love"`, `"machine"`, `"learning"` → 4 words
@@ -117,17 +120,20 @@ Tokenization outputs from a multilingual tokenizer:
 06. **Business implication:**  
     Higher fertility rates mean longer token sequences → higher API billing costs and higher GPU memory use when processing Arabic content compared to English at the same word count.
 
-**Answer:**  
+### Answer
+
 English fertility $= 1.00$ token/word; Arabic fertility $= 1.50$ token/word. Arabic tokenizes less efficiently due to rich morphological structure.
 
 ---
 
 ## 6. WORKED EXAMPLE 2: Common Variation (300-400 words)
 
-**Problem:**  
+### Problem
+
 Trace a **zero-shot cross-lingual Named Entity Recognition (NER) transfer** experiment using XLM-R, and analyze what makes it work.
 
-**Given:**  
+### Given
+
 - **Training Language:** English only.
 - **Training Data:** $14,041$ annotated NER examples (CoNLL-2003 English dataset).
 - **Test Language:** Spanish (no Spanish NER labels used at any point).
@@ -136,7 +142,8 @@ Trace a **zero-shot cross-lingual Named Entity Recognition (NER) transfer** expe
   - English test: $91.8$ F1
   - Spanish zero-shot transfer: $75.4$ F1 (compared to Spanish-supervised baseline of $87.4$ F1)
 
-**Solution steps:**
+### Solution
+
 
 01. **Step 1 — Pre-training on Multilingual Corpus:**  
     XLM-R is pre-trained with Masked Language Modeling on $2.5\text{ TB}$ of Common Crawl data spanning 100 languages. Both English and Spanish text are seen during pre-training, creating shared multilingual representations.
@@ -155,7 +162,8 @@ Trace a **zero-shot cross-lingual Named Entity Recognition (NER) transfer** expe
 05. **Compare against supervised Spanish baseline:**  
     Supervised Spanish NER achieves $87.4$ F1, meaning zero-shot transfer ($75.4$ F1) still has a $12\text{ F1}$ gap — but it uses **zero** Spanish labeled examples.
 
-**Answer:**  
+### Answer
+
 XLM-R zero-shot cross-lingual transfer achieves $75.4$ F1 on Spanish NER using only English training data, demonstrating language-agnostic multilingual embedding alignment.
 
 ---
@@ -174,27 +182,28 @@ XLM-R zero-shot cross-lingual transfer achieves $75.4$ F1 on Spanish NER using o
 
 ## 8. WHEN TO USE (vs. When NOT to Use) (150-200 words)
 
-**When to Use:**
+### When to Use
 - Global NLP applications serving users in multiple languages (customer support, search, content moderation).
 - Low-resource language settings where labeled annotation is unavailable or cost-prohibitive.
 - Zero-shot or few-shot cross-lingual transfer experiments.
 
-**When NOT to Use:**
+### When NOT to Use
 - Single-language applications where a monolingual model (e.g., RoBERTa for English-only) achieves higher task accuracy due to focused language pre-training.
 - Real-time, latency-critical embedded applications where loading 270M+ parameter multilingual models is prohibitive.
 
-**The Boundary:**  
+### The Boundary
+
 For multi-language products or low-resource language support, use **XLM-R or multilingual LLMs (mGPT)**. For maximum single-language accuracy, use **language-specific models (RoBERTa, CamemBERT, etc.)**.
 
 ---
 
 ## 9. CONNECTIONS TO OTHER TOPICS (100-150 words)
 
-**Builds on:**
+### Builds on
 - **Tokenization Methods:** SentencePiece Unigram tokenizers handle multilingual vocabulary efficiently.
 - **BERT Architecture:** mBERT extends BERT's MLM pre-training objective to 104 languages.
 
-**Enables:**
+### Enables
 - **Machine Translation (MT):** Multilingual encoder-decoder models (mBART, NLLB-200) translate between 200+ language pairs.
 - **Multilingual Information Retrieval:** Dense retrieval with cross-lingual bi-encoders (mDPR).
 
@@ -202,10 +211,14 @@ For multi-language products or low-resource language support, use **XLM-R or mul
 
 ## 10. REAL-WORLD APPLICATION (200-250 words)
 
-**Industry Use Case:** Global Content Moderation at Social Media Scale  
+### Industry Use Case
+
+Global Content Moderation at Social Media Scale
+
 A major social media platform must classify harmful content (hate speech, misinformation) across posts in $50+$ languages in real time.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Scale Challenge:** Platform receives 1 billion daily posts across 50+ languages. English accounts for only $30\%$; the remaining $70\%$ spans Hindi, Arabic, Portuguese, Spanish, Tagalog, etc.
 2. **Baseline Approach (Failed):** Trained 50 separate monolingual classifiers. Low-resource languages ($<5\%$ of posts) had insufficient labeled examples, producing $52\%$ F1 on harmful content detection.
 3. **Multilingual XLM-R Deployment:**
@@ -221,7 +234,8 @@ A major social media platform must classify harmful content (hate speech, misinf
 **Difficulty:** Hard  
 **Question:** *"How do multilingual Transformers like XLM-R achieve cross-lingual zero-shot transfer? Explain the Masked Language Modeling multilingual pre-training objective, the role of tokenization fertility, and why Translation Language Modeling (TLM) improves alignment."*
 
-**Expected Answer:**  
+### Expected Answer
+
 Multilingual models like XLM-R pre-train a single Transformer using Masked Language Modeling ($\mathcal{L}_{\text{MLM}}^{\text{multi}} = -\sum_l \sum_{i \in M_l} \log P(x_i^{(l)} | \mathbf{X}_{\backslash M}^{(l)})$) across 100 language corpora simultaneously. Shared Transformer weights and a shared SentencePiece vocabulary (250,002 tokens) force the model to learn language-agnostic semantic representations where semantically similar cross-lingual sentences map to nearby embedding vectors. **Tokenization fertility** measures tokens-per-word per language; English-dominated vocabularies produce high fertility (5–15 tokens/word) for non-Latin scripts, inflating sequence lengths and GPU costs. **Translation Language Modeling (TLM)** improves cross-lingual alignment by concatenating parallel translation pairs and masking tokens from both languages simultaneously — the model must predict masked English tokens using French context and vice versa, directly forcing alignment between corresponding language representations.
 
 ---

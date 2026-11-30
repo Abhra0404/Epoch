@@ -147,34 +147,36 @@ Average Log Loss $J \approx 1.2629$.
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - Binary classification tasks requiring calibrated probability outputs.
 - Applications where model interpretability and feature importance (odds ratios) are mandatory (e.g., healthcare, finance).
 - Fast, low-latency online inference baselines.
 
-**When NOT to Use:**
+### When NOT to Use
 - Datasets with highly complex, non-linear decision boundaries (unless using polynomial features or kernel tricks).
 - Multi-class problems with non-mutually exclusive labels (without training separate One-vs-Rest models).
 
-**The Boundary:**  
+### The Boundary
 If classes are linearly separable in feature space and probability calibration is needed, use **Logistic Regression**. If boundaries are intricate, non-linear decision trees or Random Forests will outperform it.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Multiple Linear Regression:** Uses the exact same linear combination equation $z = \boldsymbol{\beta}^T\mathbf{x}$.
 - **Classification Fundamentals:** Provides the probabilistic engine for binary decisions.
 
-**Enables:**
+### Enables
 - **Softmax Regression (Multinomial Logistic Regression):** Generalizes Sigmoid binary probabilities to $K$-class probability distributions.
 - **Neural Networks:** Single neuron in a modern neural network is a Logistic Regression unit.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Banking Loan Default Probability Engine  
+### Industry Use Case: Banking Loan Default Probability Engine
+
 A retail bank evaluates consumer loan applications to estimate default risk ($y=1$).
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Data Collection:** Gather features: debt-to-income ratio ($x_1$), credit score ($x_2$), and income ($x_3$).
 2. **Model Fitting:** Train Logistic Regression using Log Loss optimization:
    $$\text{Logit}(p) = 1.2 + 0.05 x_1 - 0.008 x_2 - 0.0001 x_3$$
@@ -191,7 +193,8 @@ A retail bank evaluates consumer loan applications to estimate default risk ($y=
 **Difficulty:** Medium  
 **Question:** *"Why do we use Binary Cross-Entropy (Log Loss) instead of Mean Squared Error (MSE) to train Logistic Regression models?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 Pairing Mean Squared Error with the non-linear Sigmoid activation function $\sigma(z)$ yields a non-convex loss function with multiple local minima and large flat plateau regions where derivatives approach zero. If Gradient Descent lands on a flat plateau, parameters stop updating, causing training to stall. In contrast, Binary Cross-Entropy loss eliminates Sigmoid saturation in its derivative, resulting in a strictly convex loss landscape. Convexity guarantees that Gradient Descent will always converge to the single unique global minimum.
 
 ## KEY TAKEAWAYS

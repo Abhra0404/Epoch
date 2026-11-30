@@ -8,7 +8,9 @@
 
 ## 1. CORE CONCEPT
 
-The **NumPy** (`Numerical Python`) library forms the essential core of the scientific Python and Machine Learning ecosystem. The central data structure in NumPy is the **`ndarray`** (N-dimensional array), a multidimensional, homogeneous container for elements of identical data type (`dtype`) stored in contiguous blocks of physical memory.
+The **NumPy** (`Numerical Python`) library forms the essential core of the scientific Python and Machine Learning ecosystem.
+
+The central data structure in NumPy is the **`ndarray`** (N-dimensional array), a multidimensional, homogeneous container for elements of identical data type (`dtype`) stored in contiguous blocks of physical memory.
 
 Unlike native Python lists—which store collections of references to scattered objects wrapped in heap allocation overhead—a NumPy `ndarray` packs numerical data tightly into memory. This physical layout enables SIMD (Single Instruction, Multiple Data) CPU vectorization and permits low-level hardware optimizations written in C and Fortran.
 
@@ -103,17 +105,17 @@ $$A = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}, \quad B = \begin{bmatrix} 10 & 
 
 **Step-by-Step Solution:**
 
-01. **Check Shape Alignment:**
+1. **Check Shape Alignment:**
     - Shape of $A$: $(3, 1)$
     - Shape of $B$: $(4,)$ $\implies$ prepended with $1$ becomes $(1, 4)$.
 
-02. **Apply Broadcasting Expansion:**
+2. **Apply Broadcasting Expansion:**
     - Expand $A$ along axis 1 (size $1 \to 4$):
       $$A_{\text{broadcast}} = \begin{bmatrix} 1 & 1 & 1 & 1 \\ 2 & 2 & 2 & 2 \\ 3 & 3 & 3 & 3 \end{bmatrix}$$
     - Expand $B$ along axis 0 (size $1 \to 3$):
       $$B_{\text{broadcast}} = \begin{bmatrix} 10 & 20 & 30 & 40 \\ 10 & 20 & 30 & 40 \\ 10 & 20 & 30 & 40 \end{bmatrix}$$
 
-03. **Compute Element-Wise Sum:**
+3. **Compute Element-Wise Sum:**
     $$C = A_{\text{broadcast}} + B_{\text{broadcast}} = \begin{bmatrix} 11 & 21 & 31 & 41 \\ 12 & 22 & 32 & 42 \\ 13 & 23 & 33 & 43 \end{bmatrix}$$
 
 ---

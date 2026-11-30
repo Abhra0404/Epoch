@@ -17,7 +17,6 @@ import {
   Star,
   ChevronRight,
 } from "lucide-react";
-import { getAllTopics } from "@/lib/topics";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroVisual } from "@/components/ui/hero-visual";
@@ -122,12 +121,6 @@ const testimonials = [
 ];
 
 export default function Home() {
-  const topics = getAllTopics();
-  const featuredTopics = topics.slice(0, 5);
-  const beginnerCount = topics.filter((t) => t.difficulty === "Beginner").length;
-  const intermediateCount = topics.filter((t) => t.difficulty === "Intermediate").length;
-  const advancedCount = topics.filter((t) => t.difficulty === "Advanced").length;
-
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
       <Navbar />
@@ -206,7 +199,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 6 PLATFORM ENVIRONMENTS ──────────────────────────────── */}
+      {/* ── 5 PLATFORM ENVIRONMENTS ──────────────────────────────── */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
         <div className="max-w-2xl mb-12">
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -228,7 +221,9 @@ export default function Home() {
               <Link
                 key={feat.label}
                 href={feat.href}
-                className="group relative bg-card p-7 transition-colors hover:bg-secondary flex flex-col justify-between min-h-52"
+                className={`group relative bg-card p-7 transition-colors hover:bg-secondary flex flex-col justify-between min-h-52 ${
+                  feat.label === "Learn" ? "sm:col-span-2 lg:col-span-2" : ""
+                }`}
               >
                 <div>
                   <div className="flex items-center justify-between">

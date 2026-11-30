@@ -147,34 +147,36 @@ Information Gain $\text{IG}(S, A) = 1.0\text{ bit}$.
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - Building decision trees using the ID3 or C4.5 algorithms.
 - Performing standalone **Feature Selection** (ranking and filtering top $K$ informative features before model training).
 - Analyzing information-theoretic uncertainty in datasets.
 
-**When NOT to Use:**
+### When NOT to Use
 - High-speed production settings where computing $\log_2$ operations across thousands of features slows down training.
 - CART decision tree implementations, which prefer **Gini Impurity** due to faster computational arithmetic.
 
-**The Boundary:**  
+### The Boundary
 If theoretical information gain measurement or C4.5 tree building is required, use **Entropy**. If training speed for large-scale trees (scikit-learn CART default) is priority, use **Gini Impurity**.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Decision Tree Fundamentals:** Serves as the mathematical splitting engine for tree nodes.
 - **Logarithmic Functions:** Uses $\log_2(p_k)$ to measure information bits.
 
-**Enables:**
+### Enables
 - **Gini Impurity & Best Split:** Alternative, computationally faster impurity metric.
 - **Mutual Information Feature Selection:** Generalizes Information Gain to select features for non-tree ML models.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** High-Dimensional Gene Expression Feature Selection  
+### Industry Use Case: High-Dimensional Gene Expression Feature Selection
+
 A bioinformatics lab screens 20,000 candidate genes to identify biomarkers for cancer classification.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Challenge:** Training a model directly on 20,000 features with only 200 patient samples causes severe overfitting.
 2. **Feature Ranking:** Compute Information Gain $\text{IG}(S, G_i)$ for all 20,000 individual genes relative to the target diagnosis ($0=\text{Healthy}, 1=\text{Tumor}$).
 3. **Filtering:**
@@ -188,7 +190,8 @@ A bioinformatics lab screens 20,000 candidate genes to identify biomarkers for c
 **Difficulty:** Medium  
 **Question:** *"Why does raw Information Gain favor high-cardinality features like Customer ID, and how does Gain Ratio correct this bias?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 Raw Information Gain measures the reduction in entropy: $\text{IG} = H(S) - \sum \frac{|S_v|}{|S|} H(S_v)$. If a feature has unique values for every sample (like Customer ID), it splits the dataset into $N$ tiny child nodes containing 1 sample each. Because a 1-sample node has zero entropy ($H=0$), weighted child entropy becomes 0, yielding maximum Information Gain. However, this split has no predictive power. **Gain Ratio** corrects this by dividing Information Gain by **Split Information** ($H_A(S) = -\sum \frac{|S_v|}{|S|} \log_2 \frac{|S_v|}{|S|}$), which measures the intrinsic entropy of the feature split itself. High-cardinality features generate huge Split Info denominators, heavily penalizing their Gain Ratio score.
 
 ## KEY TAKEAWAYS

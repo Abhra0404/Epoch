@@ -82,17 +82,20 @@ Visualize Self-Attention using a digital library catalog search:
 
 ## 5. WORKED EXAMPLE 1: Simple Case (300-400 words)
 
-**Problem:**  
+### Problem
+
 Calculate Scaled Dot-Product Attention for a sequence of $N=2$ tokens with key dimension $d_k = 2$.
 
-**Given:**  
+### Given
+
 - Query Matrix: $\mathbf{Q} = \begin{bmatrix} 2.0 & 0.0 \\ 0.0 & 2.0 \end{bmatrix}$
 - Key Matrix: $\mathbf{K} = \begin{bmatrix} 2.0 & 0.0 \\ 0.0 & 2.0 \end{bmatrix}$
 - Value Matrix: $\mathbf{V} = \begin{bmatrix} 1.0 & 0.0 \\ 0.0 & 5.0 \end{bmatrix}$
 - Scaling factor: $\sqrt{d_k} = \sqrt{2} \approx 1.4142$
 - Natural exponentials: $e^{2.8284} \approx 16.9184$, $e^{0.0} = 1.0000$
 
-**Solution steps:**
+### Solution
+
 
 01. **Compute raw dot-product matrix $\mathbf{Q}\mathbf{K}^T$:**
     $$\mathbf{Q}\mathbf{K}^T = \begin{bmatrix} 2.0 & 0.0 \\ 0.0 & 2.0 \end{bmatrix} \begin{bmatrix} 2.0 & 0.0 \\ 0.0 & 2.0 \end{bmatrix} = \begin{bmatrix} 4.0 & 0.0 \\ 0.0 & 4.0 \end{bmatrix}$$
@@ -112,22 +115,26 @@ Calculate Scaled Dot-Product Attention for a sequence of $N=2$ tokens with key d
     $$\mathbf{O} = \mathbf{S}\mathbf{V} = \begin{bmatrix} 0.9442 & 0.0558 \\ 0.0558 & 0.9442 \end{bmatrix} \begin{bmatrix} 1.0 & 0.0 \\ 0.0 & 5.0 \end{bmatrix}$$
     $$\mathbf{O} = \begin{bmatrix} (0.9442 \times 1) + 0 & 0 + (0.0558 \times 5) \\ (0.0558 \times 1) + 0 & 0 + (0.9442 \times 5) \end{bmatrix} = \begin{bmatrix} 0.9442 & 0.2790 \\ 0.0558 & 4.7210 \end{bmatrix}$$
 
-**Answer:**  
+### Answer
+
 Final attention output matrix is $\mathbf{O} \approx \begin{bmatrix} 0.9442 & 0.2790 \\ 0.0558 & 4.7210 \end{bmatrix}$.
 
 ---
 
 ## 6. WORKED EXAMPLE 2: Common Variation (300-400 words)
 
-**Problem:**  
+### Problem
+
 Demonstrate how **Multi-Head Attention (MHA)** combines outputs from two specialized attention heads ($h=2$).
 
-**Given:**  
+### Given
+
 - Output from Head 1 ($\text{head}_1$, specialized in Subject-Verb syntax): $\mathbf{H}_1 = \begin{bmatrix} 1.0 & 0.0 \end{bmatrix}$
 - Output from Head 2 ($\text{head}_2$, specialized in Coreference resolution): $\mathbf{H}_2 = \begin{bmatrix} 0.0 & 2.0 \end{bmatrix}$
 - Output Projection Matrix: $\mathbf{W}^O = \begin{bmatrix} 1.0 & 0.0 \\ 0.0 & 1.0 \\ 0.5 & 0.5 \\ 0.0 & 1.0 \end{bmatrix}$
 
-**Solution steps:**
+### Solution
+
 
 01. **Concatenate head outputs horizontally ($\text{Concat}(\text{head}_1, \text{head}_2)$):**
     $$\mathbf{H}_{\text{concat}} = \begin{bmatrix} \mathbf{H}_1 & \mathbf{H}_2 \end{bmatrix} = \begin{bmatrix} 1.0 & 0.0 & 0.0 & 2.0 \end{bmatrix} \quad (\text{Size } 1 \times 4)$$
@@ -145,7 +152,8 @@ Demonstrate how **Multi-Head Attention (MHA)** combines outputs from two special
 05. **Takeaway:**  
     Multi-Head Attention allows the model to process syntactic signals ($\text{head}_1$) and coreference signals ($\text{head}_2$) in parallel sub-spaces, projecting both into a single unified representation.
 
-**Answer:**  
+### Answer
+
 Concatenated MHA output vector is $\mathbf{O}_{\text{MHA}} = \begin{bmatrix} 1.0 & 2.0 \end{bmatrix}$.
 
 ---
@@ -164,27 +172,28 @@ Concatenated MHA output vector is $\mathbf{O}_{\text{MHA}} = \begin{bmatrix} 1.0
 
 ## 8. WHEN TO USE (vs. When NOT to Use) (150-200 words)
 
-**When to Use:**
+### When to Use
 - Sequence modeling tasks (LLM pre-training, text generation, machine translation, code synthesis).
 - Vision Transformers (ViT) where image patches act as token sequences.
 - Multimodal architectures combining text, audio, and image tokens.
 
-**When NOT to Use:**
+### When NOT to Use
 - Ultra-long raw streaming sequences ($N > 1,000,000$) where quadratic memory overhead is prohibitive without linear attention approximations (State Space Models / Mamba).
 - Simple tabular datasets where feature order has no sequence meaning.
 
-**The Boundary:**  
+### The Boundary
+
 If sequence token relationships require global dynamic context and hardware supports GPU matrix operations, use **Self-Attention**. For ultra-long streaming signals, explore **State Space Models (Mamba)**.
 
 ---
 
 ## 9. CONNECTIONS TO OTHER TOPICS (100-150 words)
 
-**Builds on:**
+### Builds on
 - **Linear Algebra:** Uses matrix multiplication ($\mathbf{Q}\mathbf{K}^T\mathbf{V}$) to compute attention outputs.
 - **Softmax Activation:** Normalizes raw attention scores into probability distributions.
 
-**Enables:**
+### Enables
 - **BERT & GPT Architectures:** Using bidirectional and causal self-attention variants.
 - **FlashAttention:** IO-aware hardware optimization tiling attention in GPU SRAM.
 
@@ -192,10 +201,14 @@ If sequence token relationships require global dynamic context and hardware supp
 
 ## 10. REAL-WORLD APPLICATION (200-250 words)
 
-**Industry Use Case:** Hardware Acceleration with FlashAttention (Dao et al.)  
+### Industry Use Case
+
+Hardware Acceleration with FlashAttention (Dao et al.)
+
 Modern AI infrastructure companies (Meta, OpenAI) use **FlashAttention-2** to train LLMs on 100,000-token context windows.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Standard Attention Bottleneck:** Standard PyTorch self-attention materializes the $N \times N$ attention matrix in slow GPU High-Bandwidth Memory (HBM), causing memory read/write bottlenecks.
 2. **FlashAttention Innovation:** Operates by tiling Query, Key, and Value matrices into small blocks that fit entirely inside fast GPU **On-Chip SRAM** (20 MB per Streaming Multiprocessor).
 3. **Tiled Softmax:** Computes exact Softmax online using block-wise scaling without saving the full $N \times N$ matrix to HBM.
@@ -209,7 +222,8 @@ Modern AI infrastructure companies (Meta, OpenAI) use **FlashAttention-2** to tr
 **Difficulty:** Hard  
 **Question:** *"Explain how Query, Key, and Value matrices function in Self-Attention, prove why dividing by $\sqrt{d_k}$ is necessary, and describe how FlashAttention optimizes GPU memory."*
 
-**Expected Answer:**  
+### Expected Answer
+
 Self-Attention projects input embeddings $\mathbf{X}$ into $\mathbf{Q}=\mathbf{X}\mathbf{W}_Q$ (search request), $\mathbf{K}=\mathbf{X}\mathbf{W}_K$ (content index), and $\mathbf{V}=\mathbf{X}\mathbf{W}_V$ (information payload). The dot product $\mathbf{Q}\mathbf{K}^T$ measures compatibility, Softmax converts scores into blending weights, and multiplication by $\mathbf{V}$ constructs contextual embeddings. Dividing by $\sqrt{d_k}$ is mathematically necessary because if components of $\mathbf{q}$ and $\mathbf{k}$ are independent random variables with mean $0$ and variance $1$, their dot product $\mathbf{q} \cdot \mathbf{k} = \sum_{i=1}^{d_k} q_i k_i$ has mean $0$ and variance $d_k$. For large $d_k$ (e.g. $128$), unscaled dot products explode in magnitude, pushing Softmax into flat saturated regions where gradients vanish. Dividing by $\sqrt{d_k}$ restores unit variance. **FlashAttention** optimizes GPU memory by tiling matrix operations to compute online Softmax inside fast GPU SRAM, avoiding slow HBM memory reads/writes and reducing memory from $O(N^2) \to O(N)$.
 
 ---

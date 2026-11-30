@@ -147,34 +147,36 @@ For $N=3$, $P(\text{OOB}) = 29.63\%$. As $N \to \infty$, $P(\text{OOB}) \to 36.8
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - You have high-variance, complex base models (unconstrained decision trees) prone to overfitting.
 - Parallel computing infrastructure (multi-core CPUs/GPUs) is available to train trees simultaneously.
 - You want reliable performance evaluation without creating a separate test split using Out-Of-Bag (OOB) error.
 
-**When NOT to Use:**
+### When NOT to Use
 - Base models have high bias (underfitting)—use **Boosting** instead.
 - Real-time prediction latency requires ultra-compact models (storing 500 trees increases memory footprint and inference latency).
 
-**The Boundary:**  
+### The Boundary
 If base models overfit (high variance), use **Bagging**. If base models underfit (high bias), use **Boosting**.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Decision Tree Fundamentals:** Deep decision trees serve as the standard base estimators for Bagging.
 - **Classification & Regression Evaluation:** Uses voting/averaging to compute ensemble evaluation metrics.
 
-**Enables:**
+### Enables
 - **Random Forest:** Enhances Bagging by adding random feature subspace selection at every node split.
 - **Extra-Trees (Extremely Randomized Trees):** Introduces random thresholds alongside feature bootstrapping.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Financial Portfolio Volatility Prediction  
+### Industry Use Case: Financial Portfolio Volatility Prediction
+
 A quantitative hedge fund builds an algorithmic trading system to predict stock price volatility regimes.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Challenge:** Financial market data contains extreme noise and regime shifts. A single decision tree overfits short-term market noise, executing bad trades.
 2. **Model Architecture:** Deploy a Bagging Ensemble with $B = 200$ deep decision trees.
 3. **Training Execution:** Generate 200 bootstrap datasets sampling $N = 50,000$ historical market indicator snapshots. Train 200 trees concurrently across 16 CPU cores.
@@ -186,7 +188,8 @@ A quantitative hedge fund builds an algorithmic trading system to predict stock 
 **Difficulty:** Medium  
 **Question:** *"Why does Bagging reduce prediction variance without changing model bias, and what is the mathematical role of pairwise correlation $\rho$ in ensemble variance reduction?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 Bagging trains $B$ low-bias, high-variance base models on independent bootstrap samples. Because expected values are linear ($\mathbb{E}[\frac{1}{B}\sum \hat{f}_b] = \mathbb{E}[\hat{f}]$), averaging predictions preserves the low bias of individual trees. The ensemble variance equation is $\text{Var} = \rho \sigma^2 + \frac{1 - \rho}{B} \sigma^2$. As $B$ grows, the second term vanishes, leaving $\rho \sigma^2$. Pairwise correlation $\rho$ represents how similarly base models behave. Lowering model correlation $\rho$ directly decreases overall ensemble variance, explaining why creating diverse base models is critical.
 
 ## KEY TAKEAWAYS

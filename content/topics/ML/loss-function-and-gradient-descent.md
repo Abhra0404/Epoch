@@ -157,35 +157,37 @@ With $\alpha = 0.5$, weight steps to $2.5$, overshooting optimal weight $w^*=2.0
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - Datasets have large sample sizes $n$ or high feature counts $p$ ($p > 10,000$) where OLS matrix inversion fails.
 - Streaming real-time data where model parameters update online continuously.
 - Optimizing non-linear models or neural networks where closed-form analytical solutions do not exist.
 
-**When NOT to Use:**
+### When NOT to Use
 - Small-to-medium tabular datasets ($p < 1,000$) where closed-form solutions (like OLS Normal Equation) compute instantly and exactly.
 - Scenarios requiring an immediate, deterministic solution without tuning hyperparameters like learning rate $\alpha$ or epoch iterations.
 
-**The Boundary:**  
+### The Boundary
 If feature size $p < 10,000$ and memory permits, use closed-form analytical OLS. If $p \ge 10,000$ or data arrives sequentially, use Stochastic Gradient Descent (SGD) or Batch Gradient Descent.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Derivatives & Partial Derivatives:** Calculus powers the exact computation of gradient slope vectors $\nabla J$.
 - **Linear Regression Loss:** Extends simple regression by formalizing MSE loss minimization.
 
-**Enables:**
+### Enables
 - **Stochastic Gradient Descent (SGD) & Mini-Batch SGD:** Computes gradients on random data subsets for faster compute.
 - **Advanced Optimizers (Adam, RMSprop):** Enhances basic gradient descent with adaptive learning rates and momentum.
 - **Deep Learning Backpropagation:** Applies the chain rule to run gradient descent across multi-layer neural networks.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Click-Through Rate (CTR) Prediction in Ad Tech  
+### Industry Use Case: Click-Through Rate (CTR) Prediction in Ad Tech
+
 A digital advertising platform processes 500 million ad impressions daily to predict whether a user will click an ad ($y \in \{0, 1\}$).
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **System Challenge:** The feature matrix contains 5 million sparse features (user history, publisher domain, device type). Matrix inversion $(\mathbf{X}^T\mathbf{X})^{-1}$ is computationally impossible.
 2. **Model Training Setup:** Initialize weights to small random values and use Mini-Batch Gradient Descent with a learning rate $\alpha = 0.01$ and batch size of 1,024 records.
 3. **Execution Loop:**
@@ -201,7 +203,8 @@ A digital advertising platform processes 500 million ad impressions daily to pre
 **Difficulty:** Medium  
 **Question:** *"Why is feature scaling crucial before running Gradient Descent, but completely unnecessary when solving linear regression using the Normal Equation $\boldsymbol{\beta} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 The Normal Equation is a closed-form analytical solution that solves for the exact global minimum in a single algebraic step; coordinate scales do not change the underlying mathematical location of the minimum. Conversely, Gradient Descent moves iteratively along step vectors defined by partial derivatives. Unscaled features create an elongated, skewed loss surface where gradients point perpendicular to the true minimum, forcing the optimizer to take inefficient zig-zag paths. Scaling reshapes the loss surface into spherical contours where gradients point directly toward the center.
 
 ## KEY TAKEAWAYS

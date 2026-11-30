@@ -151,36 +151,38 @@ RBF Kernel similarity $K_{\text{RBF}} \approx 0.0111$.
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use Linear Kernel:**
+### When to Use Linear Kernel
 - Feature count $p$ is very large relative to sample size ($p \ge N$), such as text TF-IDF vectors or genomic microarrays.
 - You require fast training and inference speed.
 
-**When to Use RBF Kernel:**
+### When to Use RBF Kernel
 - Sample size $N$ is small-to-medium ($N < 50,000$), feature count $p$ is modest, and decision boundaries are complex, non-linear curves.
 
-**When to Use Polynomial Kernel:**
+### When to Use Polynomial Kernel
 - Domain knowledge indicates specific polynomial feature combinations (e.g., image processing or computer vision).
 
-**The Boundary:**  
+### The Boundary
 If $p \gg N$, use **Linear Kernel**. If $N$ is modest and boundary is non-linear, use **RBF Kernel**. If $N > 200,000$, avoid non-linear kernels due to $O(N^2)$ matrix memory costs.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Support Vector Machines:** Provides non-linear dual formulation solvers.
 - **Dot Products & Metric Spaces:** Uses vector similarity functions to construct implicit spaces.
 
-**Enables:**
+### Enables
 - **Kernel PCA:** Extends Principal Component Analysis to extract non-linear manifold features.
 - **Support Vector Regression (SVR):** Fits non-linear continuous regression curves using kernel functions.
 - **Gaussian Processes:** Generalizes RBF kernel similarity to full Bayesian non-parametric regression.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Hand-Written Digit & Optical Character Recognition (OCR)  
+### Industry Use Case: Hand-Written Digit & Optical Character Recognition (OCR)
+
 A postal sorting facility builds an automated system to read hand-written ZIP codes on envelopes ($8 \times 8$ pixel images, $p=64$ features).
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Data Pre-processing:** Scale pixel intensity values to range $[0, 1]$.
 2. **Kernel Selection:** Pixel interactions in digit recognition are highly non-linear (loops and strokes). The team selects an **RBF Kernel SVM** (`SVC(kernel='rbf')`).
 3. **Hyperparameter Grid Search:**
@@ -194,7 +196,8 @@ A postal sorting facility builds an automated system to read hand-written ZIP co
 **Difficulty:** Hard  
 **Question:** *"What is the Kernel Trick, why does the RBF Kernel correspond to an infinite-dimensional feature space, and how do hyperparameters $C$ and $\gamma$ interact in RBF SVMs?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 The **Kernel Trick** computes inner products in a high-dimensional feature space directly in input space: $K(\mathbf{x}_i, \mathbf{x}_j) = \phi(\mathbf{x}_i)^T \phi(\mathbf{x}_j)$, avoiding explicit transformation $\phi(\mathbf{x})$. The RBF kernel $K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2)$ corresponds to an infinite-dimensional feature space because Taylor series expansion of $\exp(z) = \sum_{k=0}^{\infty} \frac{z^k}{k!}$ contains infinitely many polynomial terms. **Hyperparameter Interaction:** $\gamma$ controls individual support vector influence radius (large $\gamma$ creates tight local boundaries), while $C$ controls misclassification penalties (large $C$ enforces strict margins). High values for both $C$ and $\gamma$ significantly increase overfitting risk.
 
 ## KEY TAKEAWAYS

@@ -155,32 +155,34 @@ Raising threshold $\tau$ boosts Precision ($66.7\% \to 100\%$) but sacrifices Re
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Prioritize Precision:**
+### When to Prioritize Precision
 - False Positives carry high cost or penalty (e.g., spam filter blocking crucial business emails, automated content moderation deleting valid posts).
 
-**When to Prioritize Recall:**
+### When to Prioritize Recall
 - False Negatives are dangerous or fatal (e.g., cancer detection screening, structural failure prediction, security breach detection).
 
-**When to Use ROC-AUC vs PR-AUC:**
+### When to Use ROC-AUC vs PR-AUC
 - Use **ROC-AUC** when classes are reasonably balanced and you want to measure ranking capability across thresholds.
 - Use **PR-AUC** when positive cases are extremely rare ($< 1\%$ positive rate).
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Classification Fundamentals:** Provides formal quantitative validation tools for decision boundaries.
 - **Logistic Regression:** Evaluates predicted probability outputs $\hat{p} = \sigma(z)$.
 
-**Enables:**
+### Enables
 - **Threshold Tuning:** Selecting optimal operational cutoff $\tau$ based on business cost functions.
 - **Cost-Sensitive Learning:** Incorporating financial penalties directly into model selection.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Hospital Patient Sepsis Early Warning System  
+### Industry Use Case: Hospital Patient Sepsis Early Warning System
+
 An ICU deploys an ML model to flag patients developing life-threatening sepsis ($y=1$).
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Clinical Goal:** Sepsis moves fast; missing a septic patient (False Negative) leads to organ failure and death.
 2. **Metric Selection:** The hospital prioritizes **Recall** over Precision.
 3. **Threshold Tuning:**
@@ -196,7 +198,8 @@ An ICU deploys an ML model to flag patients developing life-threatening sepsis (
 **Difficulty:** Hard  
 **Question:** *"Why is Precision-Recall AUC preferred over ROC-AUC when evaluating models on datasets with extreme class imbalance?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 ROC-AUC plots True Positive Rate ($\frac{\text{TP}}{\text{TP}+\text{FN}}$) against False Positive Rate ($\frac{\text{FP}}{\text{FP}+\text{TN}}$). On extremely imbalanced datasets with millions of negative samples, the number of True Negatives (TN) in the denominator of FPR is huge. Consequently, even if a model generates thousands of False Positives, FPR remains near zero, producing a deceptively high ROC-AUC score (e.g., $0.95$). In contrast, Precision-Recall curves replace FPR with Precision ($\frac{\text{TP}}{\text{TP}+\text{FP}}$), which directly compares True Positives against False Positives without being masked by large TN counts.
 
 ## KEY TAKEAWAYS

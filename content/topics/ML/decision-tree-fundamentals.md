@@ -146,35 +146,37 @@ The leaf predicts $\hat{y}_{R_m} = \$220,000$ with an internal leaf $\text{MSE} 
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - You need high model interpretability with clear IF-THEN business rules.
 - Dataset contains non-linear relationships, step functions, or complex feature interactions.
 - Dataset includes a mix of numerical and categorical variables without pre-processing scaling.
 
-**When NOT to Use:**
+### When NOT to Use
 - Underlying relationship is purely smooth and linear (e.g., $y = 3x_1 + 2x_2$), where OLS regression is far more efficient.
 - Small changes in training data cause wild variations in tree structure (high variance).
 
-**The Boundary:**  
+### The Boundary
 If interpretability and rule-based decision paths are paramount, use a **Single Decision Tree**. If predictive accuracy is priority and interpretability can be relaxed, ensemble trees (**Random Forests** or **Gradient Boosting**) are preferred.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Classification & Regression Fundamentals:** Applies classification labels and regression means to leaf partitions.
 - **Cartesian Geometry:** Constructs orthogonal, axis-aligned decision boundaries.
 
-**Enables:**
+### Enables
 - **Entropy & Information Gain / Gini Impurity:** Mathematical splitting criteria used to select optimal feature cuts.
 - **Random Forests:** Ensembles hundreds of decorrelated decision trees using bagging to eliminate individual tree variance.
 - **Gradient Boosted Decision Trees (XGBoost/LightGBM):** Sequential tree ensembles built on residual error corrections.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Bank Mortgage Loan Automated Underwriting  
+### Industry Use Case: Bank Mortgage Loan Automated Underwriting
+
 A financial institution uses a decision tree to automate mortgage pre-approval decisions.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Business Requirement:** Regulatory compliance requires the bank to explain the exact decision logic for every rejected mortgage application.
 2. **Model Training:** Fit a decision tree with `max_depth = 4` on historical applicant profiles (credit score, debt-to-income ratio, down payment percentage).
 3. **Generated Business Rules:**
@@ -188,7 +190,8 @@ A financial institution uses a decision tree to automate mortgage pre-approval d
 **Difficulty:** Medium  
 **Question:** *"Why are single Decision Trees prone to high variance, and how do tree depth hyperparameters mitigate this issue?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 Single Decision Trees are non-parametric models that make no assumptions about data distribution. If allowed to grow unconstrained (`max_depth = None`), a tree will continue splitting until every leaf is pure, creating hyper-specific boundaries that memorize random training noise. A minor perturbation in the training dataset can alter the root split, completely changing the downstream tree structure and causing high variance. Constraining hyperparameters like `max_depth` or `min_samples_leaf` forces early stopping, pruning complex branches and bounding model complexity to ensure robust generalization.
 
 ## KEY TAKEAWAYS

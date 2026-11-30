@@ -85,15 +85,18 @@ Visualize the parameter geometry of a LoRA linear layer:
 
 ## 5. WORKED EXAMPLE 1: Simple Case (300-400 words)
 
-**Problem:**  
+### Problem
+
 Calculate the exact **parameter count reduction ratio** for applying LoRA ($r=8$) to a single Transformer Linear projection layer ($d = 4096, k = 4096$).
 
-**Given:**  
+### Given
+
 - Input dimension: $k = 4096$
 - Output dimension: $d = 4096$
 - LoRA rank: $r = 8$
 
-**Solution steps:**
+### Solution
+
 
 01. **Calculate Full Fine-Tuning Parameter Count ($\mathbf{W}_0$):**
     $$\text{Params}_{\text{Full}} = d \times k = 4096 \times 4096 = 16,777,216\text{ parameters}$$
@@ -112,24 +115,28 @@ Calculate the exact **parameter count reduction ratio** for applying LoRA ($r=8$
     $$\text{Percentage} = 0.003906 \times 100\% = 0.3906\%$$
     $$\text{Reduction} = 100\% - 0.3906\% = 99.6094\%$$
 
-**Answer:**  
+### Answer
+
 LoRA reduces trainable parameters from $16.78\text{ million}$ down to $65,536$, achieving a **$99.61\%$ reduction** for that layer.
 
 ---
 
 ## 6. WORKED EXAMPLE 2: Common Variation (300-400 words)
 
-**Problem:**  
+### Problem
+
 Compute a full forward pass step through a LoRA linear layer given input $\mathbf{x} = [1.0, 2.0]^T$, rank $r=1$, and scaling $\alpha = 2.0$.
 
-**Given:**  
+### Given
+
 - Input vector: $\mathbf{x} = \begin{bmatrix} 1.0 \\ 2.0 \end{bmatrix}$
 - Base output: $\mathbf{W}_0 \mathbf{x} = \begin{bmatrix} 5.0 \\ 10.0 \end{bmatrix}$
 - LoRA rank: $r = 1$, Scaling constant: $\alpha = 2.0 \implies \text{Scaling Factor } \frac{\alpha}{r} = \frac{2.0}{1} = 2.0$
 - LoRA Matrix $\mathbf{A} \in \mathbb{R}^{1 \times 2}$: $\mathbf{A} = \begin{bmatrix} 0.5 & 0.5 \end{bmatrix}$
 - LoRA Matrix $\mathbf{B} \in \mathbb{R}^{2 \times 1}$: $\mathbf{B} = \begin{bmatrix} 1.0 \\ 0.5 \end{bmatrix}$
 
-**Solution steps:**
+### Solution
+
 
 01. **Calculate bottleneck intermediate scalar $y_{\mathbf{A}} = \mathbf{A} \mathbf{x}$:**
     $$y_{\mathbf{A}} = \begin{bmatrix} 0.5 & 0.5 \end{bmatrix} \begin{bmatrix} 1.0 \\ 2.0 \end{bmatrix} = (0.5 \times 1.0) + (0.5 \times 2.0) = 0.5 + 1.0 = 1.5$$
@@ -143,7 +150,8 @@ Compute a full forward pass step through a LoRA linear layer given input $\mathb
 04. **Add scaled LoRA update $\Delta \mathbf{h}_{\text{scaled}}$ to base output $\mathbf{W}_0 \mathbf{x}$:**
     $$\mathbf{h} = \mathbf{W}_0 \mathbf{x} + \Delta \mathbf{h}_{\text{scaled}} = \begin{bmatrix} 5.00 \\ 10.00 \end{bmatrix} + \begin{bmatrix} 3.00 \\ 1.50 \end{bmatrix} = \begin{bmatrix} 8.00 \\ 11.50 \end{bmatrix}$$
 
-**Answer:**  
+### Answer
+
 Final adapted output vector is $\mathbf{h} = \begin{bmatrix} 8.00 \\ 11.50 \end{bmatrix}$.
 
 ---
@@ -162,27 +170,28 @@ Final adapted output vector is $\mathbf{h} = \begin{bmatrix} 8.00 \\ 11.50 \end{
 
 ## 8. WHEN TO USE (vs. When NOT to Use) (150-200 words)
 
-**When to Use:**
+### When to Use
 - Domain adaptation of Large Language Models (medical, legal, domain-specific coding) with limited GPU budgets.
 - Multi-tenant LLM serving architectures requiring dynamic adapter swapping per user session.
 - Fine-tuning vision models (Stable Diffusion LoRAs) for custom image style control.
 
-**When NOT to Use:**
+### When NOT to Use
 - Pre-training a model from scratch (base weights $\mathbf{W}_0$ must be learned).
 - Small models ($< 100\text{M}$ parameters) where full fine-tuning fits easily in memory.
 
-**The Boundary:**  
+### The Boundary
+
 For adapting LLMs ($> 1\text{B}$ parameters) on domain datasets with limited hardware ($1-4$ GPUs), use **LoRA / QLoRA**. For training from scratch or modifying model topology, use **Full Training**.
 
 ---
 
 ## 9. CONNECTIONS TO OTHER TOPICS (100-150 words)
 
-**Builds on:**
+### Builds on
 - **Linear Algebra (Rank Factorization):** Leverages low-rank matrix decomposition ($\mathbf{B}\mathbf{A}$).
 - **GPT Architecture:** Targets linear projection weights ($\mathbf{W}_Q, \mathbf{W}_K, \mathbf{W}_V, \mathbf{W}_O$) inside Decoder blocks.
 
-**Enables:**
+### Enables
 - **Preference Alignment (RLHF / DPO):** Fine-tuning LLM policy models efficiently with DPO+LoRA.
 - **QLoRA:** Quantizing base models to 4-bit NormalFloat for single-GPU fine-tuning.
 
@@ -190,10 +199,14 @@ For adapting LLMs ($> 1\text{B}$ parameters) on domain datasets with limited har
 
 ## 10. REAL-WORLD APPLICATION (200-250 words)
 
-**Industry Use Case:** Multi-Tenant Healthcare AI Platform  
+### Industry Use Case
+
+Multi-Tenant Healthcare AI Platform
+
 A healthtech provider fine-tunes 50 specialized medical adapters (Cardiology, Oncology, Pediatrics, etc.) on a 70B LLaMA base model.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Base Infrastructure:** Load one 70B LLaMA model in 4-bit (QLoRA) into a single 80GB A100 GPU (35 GB VRAM).
 2. **LoRA Fine-tuning:** Train 50 separate domain adapters targeting Query/Value matrices ($r=16, \alpha=32$).
 3. **Adapter Checkpoints:** Save 50 adapter files at 25 MB each ($1.25\text{ GB}$ total disk space).
@@ -209,7 +222,8 @@ A healthtech provider fine-tunes 50 specialized medical adapters (Cardiology, On
 **Difficulty:** Hard  
 **Question:** *"Explain how LoRA works, formulate the forward pass equation $\mathbf{h} = \mathbf{W}_0\mathbf{x} + \frac{\alpha}{r}\mathbf{BA}\mathbf{x}$, explain why matrix $\mathbf{B}$ is initialized to zero, and describe how QLoRA enables fine-tuning 70B models on a single GPU."*
 
-**Expected Answer:**  
+### Expected Answer
+
 LoRA freezes pre-trained weight matrix $\mathbf{W}_0 \in \mathbb{R}^{d \times k}$ and injects trainable low-rank matrices $\mathbf{B} \in \mathbb{R}^{d \times r}$ and $\mathbf{A} \in \mathbb{R}^{r \times k}$ with rank $r \ll \min(d, k)$. The forward pass is $\mathbf{h} = \mathbf{W}_0 \mathbf{x} + \frac{\alpha}{r} \mathbf{B} \mathbf{A} \mathbf{x}$, where $\frac{\alpha}{r}$ is a scaling constant. Matrix **$\mathbf{B}$ is initialized to zero ($\mathbf{B}=\mathbf{0}$)** so that at step 0, $\Delta \mathbf{W} = \frac{\alpha}{r}\mathbf{BA} = \mathbf{0}$, ensuring the model's pre-trained behavior is unaltered before training begins. **QLoRA** extends LoRA by quantizing frozen base weights $\mathbf{W}_0$ into 4-bit NormalFloat (NF4) data types paired with Double Quantization and Paged Optimizers. This reduces the base 70B model memory from 140 GB to 35 GB, enabling fine-tuning of 70B parameter models on a single 48GB GPU.
 
 ---

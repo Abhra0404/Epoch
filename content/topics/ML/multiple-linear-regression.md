@@ -165,36 +165,38 @@ Predicted MPG is $23.25\text{ mpg}$ with a residual error of $-5.25\text{ mpg}$.
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - You have multiple continuous or dummy-encoded categorical predictors driving a single continuous output.
 - Relationships between predictors and target are reasonably linear.
 - You need clear interpretability to measure the isolated effect of each variable.
 
-**When NOT to Use:**
+### When NOT to Use
 - The number of features $p$ exceeds the number of observations $n$ ($p > n$), as $(\mathbf{X}^T\mathbf{X})^{-1}$ cannot be computed.
 - Predictors exhibit severe multicollinearity (high pairwise or cross-feature correlations).
 - Features interact non-linearly without explicit interaction terms or non-linear transformers.
 
-**The Boundary:**  
+### The Boundary
 Check the Variance Inflation Factor (VIF) for each feature. If $\text{VIF} > 10$, severe multicollinearity is present and OLS assumptions break down; you must drop features or switch to regularized regression.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Simple Linear Regression:** Extends 1D line fitting to multi-dimensional hyperplane fitting.
 - **Linear Algebra (Matrix Inversion):** Requires solving $\boldsymbol{\beta} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$.
 
-**Enables:**
+### Enables
 - **Ridge & Lasso Regularization:** Adds penalty terms to the MLR loss function to handle multicollinearity and high dimensions.
 - **Polynomial Regression:** Creates higher-order features ($x_1^2, x_1 x_2$) and feeds them directly into MLR.
 - **Neural Network Linear Layers:** A single neuron without an activation function is structurally identical to Multiple Linear Regression.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** Digital Marketing Campaign Attribution  
+### Industry Use Case: Digital Marketing Campaign Attribution
+
 An e-commerce retailer wants to optimize advertising spend across multiple channels (Google Search, Meta Ads, YouTube Video).
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Data Collection:** Collect weekly metrics for 52 weeks recording spend in Google Search ($x_1$), Meta Ads ($x_2$), and YouTube ($x_3$), along with total weekly revenue ($y$).
 2. **Model Fitting:** Train MLR to find the equation:
    $$\hat{y} = \$50,000 + 4.2 x_1 + 2.8 x_2 + 1.1 x_3$$
@@ -210,7 +212,8 @@ An e-commerce retailer wants to optimize advertising spend across multiple chann
 **Difficulty:** Hard  
 **Question:** *"What happens mathematically to the Normal Equation $\boldsymbol{\beta} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$ when two features in $\mathbf{X}$ are perfectly collinear?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 If two features are perfectly collinear, one column of matrix $\mathbf{X}$ is an exact linear combination of another. Consequently, the matrix product $\mathbf{X}^T\mathbf{X}$ loses full column rank and its determinant becomes zero ($\det(\mathbf{X}^T\mathbf{X}) = 0$). This makes $\mathbf{X}^T\mathbf{X}$ singular and non-invertible. As a result, there is no unique solution for $\boldsymbol{\beta}$; infinitely many coefficient combinations can produce the exact same minimal sum of squared errors.
 
 ## KEY TAKEAWAYS

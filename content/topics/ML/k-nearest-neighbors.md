@@ -168,35 +168,37 @@ Unscaled features distort metric space, making scaling essential for KNN.
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - Small-to-medium datasets ($N < 100,000$) with low feature dimensions ($p < 20$).
 - You need a simple baseline model requiring zero training time.
 - Decision boundaries are localized, irregular, and non-linear.
 
-**When NOT to Use:**
+### When NOT to Use
 - High-dimensional data ($p > 100$, such as text TF-IDF vectors or raw images) due to the **Curse of Dimensionality**.
 - Ultra-low latency production environments where storing raw training data and computing distances to $N$ points per query violates memory or time SLAs.
 
-**The Boundary:**  
+### The Boundary
 If feature count $p$ is low ($p < 20$) and dataset size $N$ is small, use **KNN**. If feature count $p$ is high or inference latency must be fast, use parametric models (Logistic Regression, Linear SVM) or Decision Trees.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Classification Fundamentals:** Uses majority voting to assign discrete class predictions.
 - **Metric Spaces:** Relies directly on vector distance functions (Euclidean, Manhattan).
 
-**Enables:**
+### Enables
 - **Distance-Weighted KNN:** Scales neighbor votes inversely proportional to their distance ($\frac{1}{d_i}$).
 - **Locality-Sensitive Hashing (LSH):** Approximates nearest neighbor searches in large-scale vector databases.
 - **Collaborative Filtering:** Powering user-based and item-based recommendation engines.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** E-Commerce Personalized Product Recommendation Engine  
+### Industry Use Case: E-Commerce Personalized Product Recommendation Engine
+
 An online retailer recommends products to users based on shopping behavior.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **User Embedding:** Represent each user as a vector $\mathbf{x}_i$ using features: browsing categories, average order value, return rate, and active hours.
 2. **Standardization:** Apply Min-Max scaling to compress all user features into range $[0, 1]$.
 3. **Query Execution:** When User $U_{101}$ logs in, query the database using **KNN** ($K = 10$) with Cosine / Euclidean distance to locate the 10 most similar shoppers.
@@ -208,7 +210,8 @@ An online retailer recommends products to users based on shopping behavior.
 **Difficulty:** Medium  
 **Question:** *"Why is KNN called a 'lazy learner', and how does the Curse of Dimensionality degrade distance-based classification as feature dimension $p$ increases?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 KNN is called a "lazy learner" because it does not construct a generalized mathematical model during a training phase; it simply stores the raw training instances and defers all distance calculations to prediction time. The **Curse of Dimensionality** refers to the phenomenon where high-dimensional volume grows exponentially, causing data points to become extremely sparse. In high-dimensional space ($p > 100$), the distance between any query point and its nearest neighbor approaches the distance to the furthest point ($\frac{d_{\max} - d_{\min}}{d_{\min}} \to 0$). As all points become nearly equidistant, distance metrics lose discriminative power.
 
 ## KEY TAKEAWAYS

@@ -84,10 +84,12 @@ Visualize BERT's architecture and input sequence structure:
 
 ## 5. WORKED EXAMPLE 1: Simple Case (300-400 words)
 
-**Problem:**  
+### Problem
+
 Calculate the exact token selection count and apply the **80/10/10 Masking Rule** for a pre-training sentence of $N = 20$ tokens.
 
-**Given:**  
+### Given
+
 - Input sentence length: $N = 20$ tokens
 - Pre-training MLM sampling rate: $15\%$
 - 80/10/10 Rule:
@@ -95,7 +97,8 @@ Calculate the exact token selection count and apply the **80/10/10 Masking Rule*
   - $10\%$ replaced with a random dictionary token.
   - $10\%$ kept unchanged as original token.
 
-**Solution steps:**
+### Solution
+
 
 01. **Calculate total number of candidate tokens selected for MLM:**
     $$\text{Selected Count} = N \times 0.15 = 20 \times 0.15 = 3\text{ tokens}$$
@@ -115,22 +118,26 @@ Calculate the exact token selection count and apply the **80/10/10 Masking Rule*
 05. **Why the 80/10/10 Rule is Critical:**  
     If $100\%$ of selected tokens were replaced with `[MASK]`, the network would never see `[MASK]` tokens during downstream fine-tuning tasks, creating a distribution mismatch. Including $10\%$ random words and $10\%$ unchanged words forces BERT to maintain continuous representations for all input tokens.
 
-**Answer:**  
+### Answer
+
 Out of 3 selected tokens, 2 become `[MASK]`, 1 becomes a random word, and 0 remains unchanged.
 
 ---
 
 ## 6. WORKED EXAMPLE 2: Common Variation (300-400 words)
 
-**Problem:**  
+### Problem
+
 Trace the fine-tuning workflow of **BERT-Base** for binary sentiment classification ($y \in \{0, 1\}$) on the sentence: `"Great movie"`.
 
-**Given:**  
+### Given
+
 - BERT-Base hidden dimension: $H = 768$
 - Input sequence: `"[CLS] Great movie [SEP]"`
 - Classifier Head: Linear layer $\mathbf{W}_{\text{classifier}} \in \mathbb{R}^{1 \times 768}$ and bias $b \in \mathbb{R}^1$
 
-**Solution steps:**
+### Solution
+
 
 01. **Format input token IDs and pass through BERT Encoder:**
     $$\mathbf{X} = [\text{ID}_{\text{[CLS]}}, \text{ID}_{\text{Great}}, \text{ID}_{\text{movie}}, \text{ID}_{\text{[SEP]}}]$$
@@ -150,7 +157,8 @@ Trace the fine-tuning workflow of **BERT-Base** for binary sentiment classificat
 06. **Fine-Tuning Parameter Updates:**  
     During fine-tuning, backpropagation updates both the classification head ($\mathbf{W}_{\text{classifier}}$) and all 110M pre-trained BERT parameters end-to-end.
 
-**Answer:**  
+### Answer
+
 Fine-tuning extracts the $1 \times 768$ vector $\mathbf{h}_{\text{[CLS]}}$ and applies a linear classifier head to predict sentiment.
 
 ---
@@ -169,27 +177,28 @@ Fine-tuning extracts the $1 \times 768$ vector $\mathbf{h}_{\text{[CLS]}}$ and a
 
 ## 8. WHEN TO USE (vs. When NOT to Use) (150-200 words)
 
-**When to Use:**
+### When to Use
 - Natural Language Understanding (NLU) tasks: Text Classification, Named Entity Recognition (NER), Sentiment Analysis, Part-of-Speech tagging.
 - Question Answering (extractive QA) and passage comprehension.
 - Information Retrieval and Dense Passage Retrieval (DPR) bi-encoder scoring.
 
-**When NOT to Use:**
+### When NOT to Use
 - Causal, open-ended text generation (story writing, chat assistants, code generation).
 - Long-document processing ($N > 512$ tokens) without using sparse variants like Longformer.
 
-**The Boundary:**  
+### The Boundary
+
 If the task requires understanding fixed text (Classification/NER/Search), use **BERT / RoBERTa / DeBERTa**. If the task requires generating new text, use **GPT / LLaMA**.
 
 ---
 
 ## 9. CONNECTIONS TO OTHER TOPICS (100-150 words)
 
-**Builds on:**
+### Builds on
 - **Transformer Architecture:** Uses the Transformer Encoder block as its structural foundation.
 - **Self-Attention Mechanism:** Uses unmasked bidirectional self-attention across all tokens.
 
-**Enables:**
+### Enables
 - **RoBERTa / DeBERTa:** Enhanced BERT variants removing NSP and adding disentangled attention.
 - **Sentence-BERT (SBERT):** Fine-tuning BERT with triplet loss for fast vector similarity search.
 
@@ -197,10 +206,14 @@ If the task requires understanding fixed text (Classification/NER/Search), use *
 
 ## 10. REAL-WORLD APPLICATION (200-250 words)
 
-**Industry Use Case:** Search Engine Query Intent Understanding  
+### Industry Use Case
+
+Search Engine Query Intent Understanding
+
 Google Search uses BERT to understand complex search queries and rank web results.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Challenge:** Pre-2019 keyword search struggled with prepositions and complex queries (e.g., *"2019 brazil traveler to usa need visa"*).
 2. **Old Keyword System:** Missed the importance of the word *"to"*, returning articles for US citizens traveling to Brazil.
 3. **BERT Deployment:** Deploy a fine-tuned BERT Encoder model processing full query strings bidirectionally.
@@ -214,7 +227,8 @@ Google Search uses BERT to understand complex search queries and rank web result
 **Difficulty:** Medium  
 **Question:** *"Explain the BERT architecture, why it is bidirectional, how Masked Language Modeling (MLM) works including the 80/10/10 masking rule, and why `[CLS]` is used for classification."*
 
-**Expected Answer:**  
+### Expected Answer
+
 BERT is a Transformer **Encoder-only** model that learns **bidirectional contextual representations** by allowing self-attention to attend to both left and right tokens simultaneously across all layers. **MLM** pre-trains BERT by randomly selecting $15\%$ of input tokens. Of those $15\%$: $80\%$ are replaced with `[MASK]`, $10\%$ with a random token, and $10\%$ remain unchanged. The **80/10/10 rule** is necessary to prevent pre-training/fine-tuning mismatch, ensuring the network maintains active representations even when `[MASK]` tokens are absent during downstream tasks. **`[CLS]`** is a special token prepended to every input sequence; because its representation attends bidirectionally to all sequence tokens across 12+ encoder layers, its final hidden state $\mathbf{h}_{\text{[CLS]}}$ serves as an aggregate sentence embedding for downstream classification heads.
 
 ---

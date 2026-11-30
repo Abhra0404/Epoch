@@ -1,229 +1,267 @@
 # Transformer Architecture
 
-**TOPIC:** Transformer Architecture  
-**PREREQUISITE TOPICS:** Linear Algebra (Matrix Multiplication), Activation Functions (Softmax, GELU), Neural Network Fundamentals, RNN & LSTM Networks  
-**LEARNING OUTCOMES:** Formulate Scaled Dot-Product Attention, explain Query/Key/Value (Q, K, V) projections, derive Multi-Head Attention, implement Positional Encodings, explain Causal Masking, and analyze $O(N^2)$ computational complexity.
+**PREREQUISITE TOPICS:** Neural Network Fundamentals, Backpropagation & Gradient Flow, Self-Attention Mechanism, Linear Algebra (Dot Products, Matrix Projections)  
+**LEARNING OUTCOMES:** Explain the motivation for Transformers over recurrent models, formulate Scaled Dot-Product Attention and derive the $\frac{1}{\sqrt{d_k}}$ scaling factor, construct Multi-Head Attention (MHA), evaluate Positional Encodings (Sinusoidal, Learned, RoPE), analyze the complete Encoder-Decoder architecture (Pre-LN vs Post-LN), and contrast modern variants (MQA, GQA, FlashAttention).
 
 ---
 
-## 1. CORE CONCEPT (200-250 words)
+## Motivation & The Paradigm Shift
 
-The **Transformer** (Vaswani et al., 2017, *"Attention Is All You Need"*) is the revolutionary deep learning architecture that serves as the backbone for modern Large Language Models (LLMs like GPT-4, LLaMA, and Claude), Vision Transformers (ViT), and multimodal AI.
+For decades, sequential modeling was dominated by recurrent neural networks (RNNs and LSTMs). However, recurrent models suffer from two foundational limitations:
 
-Prior to Transformers, sequential models (RNNs/LSTMs) processed text tokens step-by-step ($x_1 \to x_2 \to x_3$). This sequential processing prevented parallel training on GPU clusters and caused long-range memory loss over extended contexts.
+1. **Sequential Compute Bottleneck:** Recurrent updates $\mathbf{h}_t = f(\mathbf{h}_{t-1}, \mathbf{x}_t)$ are inherently sequential. Evaluating a sequence of length $T$ requires $\mathcal{O}(T)$ sequential operations, preventing parallelization across time on modern GPU hardware.
+2. **Long-Range Interaction Distance:** The distance that information must travel between token $i$ and token $j$ is proportional to $|i - j| = \mathcal{O}(T)$. Even with gating mechanisms, signal degradation and information loss persist across long sequences.
 
-Transformers eliminate recurrence entirely, replacing it with **Self-Attention Mechanisms**:
-- **Self-Attention:** Allows every token in a sequence to look at and directly interact with every other token in a single $O(1)$ operations step, regardless of their distance.
-- **Query, Key, Value (Q, K, V) Projections:** Linear transformations that allow tokens to search for relevant context (Query), advertise their own content (Key), and pass along information (Value).
-- **Multi-Head Attention (MHA):** Runs self-attention in parallel across multiple representation subspaces, allowing the model to simultaneously attend to syntax, grammar, and semantic relationships.
-- **Positional Encoding:** Injects sequence order information into token embeddings, compensating for the fact that self-attention is natively permutation-invariant.
+Introduced by Vaswani et al. in 2017 (*"Attention Is All You Need"*), the **Transformer Architecture** completely discarded recurrence and convolutions. By relying entirely on **Self-Attention**:
+- All $T$ tokens are processed **simultaneously in parallel** during training.
+- The interaction distance between *any two arbitrary tokens* in the sequence is constant: **$\mathcal{O}(1)$ path length**.
 
-The key insight: Transformers enable 100% parallel GPU training across sequence tokens by replacing sequential recurrence with matrix-multiplied Self-Attention.
-
----
-
-## 2. THE PROBLEM IT SOLVES (150-200 words)
-
-Suppose you are training a neural network on a 10,000-token document.
-
-If you use an **LSTM Network**, processing token 10,000 requires running 10,000 sequential time steps. Because step $t$ strictly depends on step $t-1$, training **cannot be parallelized** across GPU cores. Training large models on big text corpora would take decades.
-
-Furthermore, LSTMs struggle with long-range dependencies—connecting a pronoun at token 10,000 to a subject introduced at token 10 is unreliable.
-
-Transformers solve both problems. **Self-Attention** computes all pairwise token interactions simultaneously via parallel matrix multiplication ($\mathbf{Q}\mathbf{K}^T$), cutting training times by orders of magnitude and creating direct $O(1)$ connections between any two tokens in the sequence.
+| Property | Recurrent Models (RNN/LSTM) | Convolutional Models (CNN) | Transformer (Self-Attention) |
+|---|---|---|---|
+| **Sequential Operations** | $\mathcal{O}(T)$ | $\mathcal{O}(1)$ | $\mathcal{O}(1)$ |
+| **Path Length Between Tokens** | $\mathcal{O}(T)$ | $\mathcal{O}(\log_k T)$ | $\mathcal{O}(1)$ |
+| **Computational Complexity per Layer** | $\mathcal{O}(T \cdot d^2)$ | $\mathcal{O}(K \cdot T \cdot d^2)$ | $\mathcal{O}(T^2 \cdot d)$ |
 
 ---
 
-## 3. FORMAL DEFINITION & NOTATION (200-250 words)
+## Scaled Dot-Product Attention
 
-### 1. Linear Q, K, V Projections
-Given an input sequence matrix $\mathbf{X} \in \mathbb{R}^{N \times d_{\text{model}}}$:
+The core computational primitive of the Transformer is **Scaled Dot-Product Attention**.
 
+```
+                Queries (Q)    Keys (K)
+                     \          /
+                      v        v
+                   [ MatMul: Q * K^T ]
+                           |
+                           v
+                     [ Scale: / sqrt(d_k) ]
+                           |
+                           v
+                   [ Mask (Optional) ]
+                           |
+                           v
+                      [ Softmax ]
+                           |
+                           v
+               Weights    Values (V)
+                   \        /
+                    v      v
+                 [ MatMul: A * V ]
+                           |
+                           v
+                       Output
+```
+
+### The Query, Key, Value Abstraction
+Inspired by information retrieval systems:
+- **Query ($\mathbf{Q}$):** What a token is searching for.
+- **Key ($\mathbf{K}$):** What a token contains / offers to matching queries.
+- **Value ($\mathbf{V}$):** The actual informational content retrieved if a query matches a key.
+
+Given an input matrix $\mathbf{X} \in \mathbb{R}^{T \times d_{\text{model}}}$, linear projections create the three matrices:
 $$\mathbf{Q} = \mathbf{X} \mathbf{W}_Q, \quad \mathbf{K} = \mathbf{X} \mathbf{W}_K, \quad \mathbf{V} = \mathbf{X} \mathbf{W}_V$$
+where $\mathbf{W}_Q, \mathbf{W}_K \in \mathbb{R}^{d_{\text{model}} \times d_k}$ and $\mathbf{W}_V \in \mathbb{R}^{d_{\text{model}} \times d_v}$.
 
-Where $\mathbf{W}_Q, \mathbf{W}_K \in \mathbb{R}^{d_{\text{model}} \times d_k}$ and $\mathbf{W}_V \in \mathbb{R}^{d_{\text{model}} \times d_v}$.
+### Mathematical Formulation
+$$\text{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \text{softmax}\left( \frac{\mathbf{Q} \mathbf{K}^T}{\sqrt{d_k}} \right) \mathbf{V}$$
 
-### 2. Scaled Dot-Product Attention
-$$\text{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \text{Softmax}\left( \frac{\mathbf{Q} \mathbf{K}^T}{\sqrt{d_k}} \right) \mathbf{V}$$
+1. **Similarity Scores:** The dot product $\mathbf{Q}\mathbf{K}^T \in \mathbb{R}^{T \times T}$ calculates the pairwise compatibility score between every query $i$ and every key $j$.
+2. **Scaling Factor $\frac{1}{\sqrt{d_k}}$:** Scales dot products to stabilize gradients.
+3. **Softmax Normalization:** Converts raw affinity scores into non-negative weights that sum to 1 across rows ($\mathbf{A}_{i, :} = \text{softmax}(\dots) \in [0, 1]^T$).
+4. **Weighted Combination:** Multiplies attention weights by $\mathbf{V}$, generating an attention-weighted contextual representation for every token.
 
-*(The scaling factor $\sqrt{d_k}$ prevents the dot products from growing large for high dimensions, which would push Softmax into saturated regions with tiny gradients).*
+---
 
-### 3. Multi-Head Attention (MHA)
+### Mathematical Proof: Why the $\frac{1}{\sqrt{d_k}}$ Scaling Factor is Necessary
+
+Assume the components of query vector $\mathbf{q} \in \mathbb{R}^{d_k}$ and key vector $\mathbf{k} \in \mathbb{R}^{d_k}$ are independent and identically distributed (i.i.d.) random variables with zero mean and unit variance:
+$$\mathbb{E}[q_i] = 0, \quad \operatorname{Var}(q_i) = 1, \quad \mathbb{E}[k_i] = 0, \quad \operatorname{Var}(k_i) = 1$$
+
+The dot product is the sum of $d_k$ independent terms:
+$$S = \mathbf{q} \cdot \mathbf{k} = \sum_{i=1}^{d_k} q_i k_i$$
+
+Calculating the expectation and variance of the product $q_i k_i$:
+$$\mathbb{E}[q_i k_i] = \mathbb{E}[q_i] \mathbb{E}[k_i] = 0$$
+$$\operatorname{Var}(q_i k_i) = \mathbb{E}[(q_i k_i)^2] - (\mathbb{E}[q_i k_i])^2 = \mathbb{E}[q_i^2] \mathbb{E}[k_i^2] - 0 = \operatorname{Var}(q_i) \operatorname{Var}(k_i) = 1 \times 1 = 1$$
+
+Since all $d_k$ terms are independent, variances add linearly:
+$$\operatorname{Var}(S) = \operatorname{Var}\left( \sum_{i=1}^{d_k} q_i k_i \right) = \sum_{i=1}^{d_k} \operatorname{Var}(q_i k_i) = d_k$$
+$$\operatorname{Standard Deviation}(S) = \sqrt{d_k}$$
+
+#### The Consequence of Large $d_k$:
+If $d_k$ is large (e.g., $d_k = 64$ or $128$), the dot products grow large in magnitude ($|S| \sim \sqrt{64} = 8$).
+When passed into the Softmax function:
+$$\text{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$$
+Large inputs push the softmax into regions with extremely small gradients ($\frac{\partial \text{softmax}}{\partial z} \approx 0$), causing the vanishing gradient problem during backpropagation.
+
+Dividing by $\sqrt{d_k}$ normalizes the variance:
+$$\operatorname{Var}\left( \frac{\mathbf{q} \cdot \mathbf{k}}{\sqrt{d_k}} \right) = \frac{1}{d_k} \operatorname{Var}(\mathbf{q} \cdot \mathbf{k}) = \frac{d_k}{d_k} = 1$$
+This keeps the input to Softmax within an active dynamic range, ensuring stable gradient flow regardless of projection dimension.
+
+---
+
+## Multi-Head Attention (MHA)
+
+Rather than performing a single attention function with dimension $d_{\text{model}}$, **Multi-Head Attention** projects queries, keys, and values $h$ times with distinct, learnable linear projections into lower-dimensional subspaces of size $d_k = d_{\text{model}} / h$.
+
+```
+                      Input (X)
+             /           |           \
+            v            v            v
+        [Head 1]      [Head 2]     [Head h]
+      (Attention)   (Attention)   (Attention)
+            \            |            /
+             v           v           v
+             [ Concatenate: Concat(head_1, ..., head_h) ]
+                         |
+                         v
+                [ Output Projection: W_O ]
+                         |
+                         v
+                       Output
+```
+
+### Mathematical Formulation
 $$\text{MultiHead}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \text{Concat}(\text{head}_1, \dots, \text{head}_h) \mathbf{W}^O$$
+where each head is computed independently:
+$$\text{head}_i = \text{Attention}\left( \mathbf{Q} \mathbf{W}_i^Q, \; \mathbf{K} \mathbf{W}_i^K, \; \mathbf{V} \mathbf{W}_i^V \right)$$
 
-$$\text{where } \text{head}_i = \text{Attention}\left(\mathbf{Q}\mathbf{W}_i^Q, \mathbf{K}\mathbf{W}_i^K, \mathbf{V}\mathbf{W}_i^V\right)$$
+Parameter dimensions:
+- $\mathbf{W}_i^Q \in \mathbb{R}^{d_{\text{model}} \times d_k}$
+- $\mathbf{W}_i^K \in \mathbb{R}^{d_{\text{model}} \times d_k}$
+- $\mathbf{W}_i^V \in \mathbb{R}^{d_{\text{model}} \times d_v}$
+- $\mathbf{W}^O \in \mathbb{R}^{h d_v \times d_{\text{model}}}$
 
-### 4. Sinusoidal Positional Encoding
-For token position $pos$ and dimension index $2i$:
-
-$$PE_{(pos, 2i)} = \sin\left( \frac{pos}{10000^{2i / d_{\text{model}}}} \right), \quad PE_{(pos, 2i+1)} = \cos\left( \frac{pos}{10000^{2i / d_{\text{model}}}} \right)$$
-
-| Symbol | Meaning | Dimensions |
-|---|---|---|
-| $N$ | Sequence length (token count) | Scalar integer |
-| $d_{\text{model}}$ | Embedding model dimension | e.g., $768, 4096$ |
-| $d_k$ | Key/Query head dimension | $d_k = d_{\text{model}} / h$ (e.g., $64$) |
-| $h$ | Number of attention heads | e.g., $8, 32$ |
-
----
-
-## 4. INTUITION WITH VISUALS (150-200 words)
-
-Visualize the core components of the Transformer Architecture:
-
-1. **Self-Attention Matrix Heatmap ($N \times N$ Grid):**  
-   Consider the sentence: *"The animal didn't cross the street because **it** was too **tired**."*  
-   When the model processes the token **"it"**:
-   - The Query vector for **"it"** compares against Key vectors for all previous words.
-   - The Softmax attention row assigns **$85\%$ weight** to **"animal"**, **$10\%$ weight** to **"tired"**, and **$5\%$** to other words.
-   - The output representation for **"it"** becomes a weighted sum of Values, injecting the specific meaning of "animal" directly into the token embedding.
-
-2. **Transformer Block Pipeline:**  
-   Input Tokens $\to$ Embedding + Positional Encoding $\to$ [ Multi-Head Self-Attention $\to$ Add & LayerNorm $\to$ Feed-Forward Network (GELU) $\to$ Add & LayerNorm ] $\times L$ Layers.
+### Why Multi-Head is Superior to Single-Head:
+A single attention head averages all information into a single distribution, forcing the model to focus on only one type of relationship at a time. Multi-Head Attention allows the model to simultaneously attend to information from different representation subspaces:
+- Head 1 may track grammatical subject-verb agreement.
+- Head 2 may track pronoun coreference ("it" $\to$ "the dog").
+- Head 3 may track lexical semantic similarities.
+- Head 4 may track localized positional adjacency.
 
 ---
 
-## 5. WORKED EXAMPLE 1: Simple Case (300-400 words)
+## Positional Encoding
 
-**Problem:**  
-Compute a full **Scaled Dot-Product Attention** pass for a sequence of $N=2$ tokens with key dimension $d_k = 2$.
+Self-attention is mathematically **permutation-equivariant**:
+$$\text{Attention}(\mathbf{P}\mathbf{X}) = \mathbf{P} \cdot \text{Attention}(\mathbf{X})$$
+where $\mathbf{P}$ is any permutation matrix. If the input words are scrambled into random order, the output representations are identical, simply permuted by the same order. 
 
-**Given:**  
-- Query Matrix ($N=2, d_k=2$): $\mathbf{Q} = \begin{bmatrix} 1.0 & 0.0 \\ 0.0 & 2.0 \end{bmatrix}$
-- Key Matrix ($N=2, d_k=2$): $\mathbf{K} = \begin{bmatrix} 1.0 & 0.0 \\ 0.0 & 2.0 \end{bmatrix}$
-- Value Matrix ($N=2, d_v=2$): $\mathbf{V} = \begin{bmatrix} 10.0 & 0.0 \\ 0.0 & 20.0 \end{bmatrix}$
-- Scaling factor: $\sqrt{d_k} = \sqrt{2} \approx 1.4142$
+Because word order is vital to human language ("dog bites man" vs. "man bites dog"), positional information must be explicitly injected into the input embeddings:
 
-**Solution steps:**
+$$\mathbf{E}_{\text{final}} = \mathbf{E}_{\text{token}} + \mathbf{P}$$
 
-01. **Compute raw dot-product matrix $\mathbf{Q}\mathbf{K}^T$:**
-    $$\mathbf{Q}\mathbf{K}^T = \begin{bmatrix} 1.0 & 0.0 \\ 0.0 & 2.0 \end{bmatrix} \begin{bmatrix} 1.0 & 0.0 \\ 0.0 & 2.0 \end{bmatrix} = \begin{bmatrix} 1.0 & 0.0 \\ 0.0 & 4.0 \end{bmatrix}$$
+### 1. Sinusoidal Positional Encoding (Vaswani et al., 2017)
+Generates deterministic geometric wave patterns across dimensions:
 
-02. **Scale by $\sqrt{d_k} = 1.4142$:**
-    $$\mathbf{A}_{\text{scaled}} = \frac{\mathbf{Q}\mathbf{K}^T}{1.4142} = \begin{bmatrix} \frac{1.0}{1.4142} & 0.0 \\ 0.0 & \frac{4.0}{1.4142} \end{bmatrix} \approx \begin{bmatrix} 0.7071 & 0.0 \\ 0.0 & 2.8284 \end{bmatrix}$$
+$$PE_{(pos, 2i)} = \sin\left( \frac{pos}{10000^{2i / d_{\text{model}}}} \right)$$
+$$PE_{(pos, 2i+1)} = \cos\left( \frac{pos}{10000^{2i / d_{\text{model}}}} \right)$$
 
-03. **Apply Softmax row-wise to get Attention Weights ($\mathbf{S}$):**
-    - **Row 1 Softmax ($[0.7071, 0.0]$):**
-      $$e^{0.7071} \approx 2.0281, \quad e^{0.0} = 1.0000 \quad \implies \text{Sum} = 3.0281$$
-      $$S_{11} = \frac{2.0281}{3.0281} \approx 0.670, \quad S_{12} = \frac{1.0000}{3.0281} \approx 0.330$$
-    - **Row 2 Softmax ($[0.0, 2.8284]$):**
-      $$e^{0.0} = 1.0000, \quad e^{2.8284} \approx 16.9184 \quad \implies \text{Sum} = 17.9184$$
-      $$S_{21} = \frac{1.0000}{17.9184} \approx 0.056, \quad S_{22} = \frac{16.9184}{17.9184} \approx 0.944$$
-    $$\mathbf{S} = \begin{bmatrix} 0.670 & 0.330 \\ 0.056 & 0.944 \end{bmatrix}$$
+where $pos$ is token position ($0, 1, \dots, T-1$) and $i$ is the dimension index ($0, \dots, d_{\text{model}}/2 - 1$).
+- **Linear Shift Property:** For any fixed offset $k$, $PE_{pos+k}$ can be represented as a linear function of $PE_{pos}$ via trigonometric angle addition formulas ($\sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta$). This allows the model to learn relative positional relationships easily.
 
-04. **Multiply Attention Weights $\mathbf{S}$ by Value Matrix $\mathbf{V}$:**
-    $$\text{Attention} = \mathbf{S} \mathbf{V} = \begin{bmatrix} 0.670 & 0.330 \\ 0.056 & 0.944 \end{bmatrix} \begin{bmatrix} 10.0 & 0.0 \\ 0.0 & 20.0 \end{bmatrix}$$
-    $$\text{Attention} = \begin{bmatrix} (0.670 \times 10) + 0 & 0 + (0.330 \times 20) \\ (0.056 \times 10) + 0 & 0 + (0.944 \times 20) \end{bmatrix} = \begin{bmatrix} 6.70 & 6.60 \\ 0.56 & 18.88 \end{bmatrix}$$
+### 2. Learned Positional Embeddings
+Used in BERT and GPT-2. Positions $0, 1, \dots, N$ are assigned learnable parameter vectors optimized via gradient descent. While flexible, learned embeddings cannot extrapolate beyond the maximum sequence length seen during pre-training.
 
-**Answer:**  
-Attention output matrix is $\begin{bmatrix} 6.70 & 6.60 \\ 0.56 & 18.88 \end{bmatrix}$.
+### 3. Rotary Position Embedding (RoPE; Su et al., 2021)
+Standard in modern LLMs (LLaMA, Mistral, PaLM). RoPE incorporates position by **rotating** the query and key vectors in the 2D complex plane by an angle proportional to their temporal position $m$:
+
+$$\mathbf{q}_m = \mathbf{R}_{\Theta, m}^d \mathbf{W}_Q \mathbf{x}_m, \quad \mathbf{k}_n = \mathbf{R}_{\Theta, n}^d \mathbf{W}_K \mathbf{x}_n$$
+The resulting inner product $\langle \mathbf{q}_m, \mathbf{k}_n \rangle$ depends strictly on the relative distance $m - n$, enabling natural length generalization and superior context window scaling.
 
 ---
 
-## 6. WORKED EXAMPLE 2: Common Variation (300-400 words)
+## Complete Encoder & Decoder Architecture
 
-**Problem:**  
-Demonstrate how **Causal Masking** in autoregressive decoders (e.g., GPT) prevents Token 1 from attending to future Token 2.
+```
+         ENCODER BLOCK                        DECODER BLOCK
+      +------------------+                 +------------------+
+      |  Output Embeds   |                 | Target Embeds    |
+      +--------+---------+                 +--------+---------+
+               |                                    |
+               v                                    v
+      [ + Positional Enc ]                 [ + Positional Enc ]
+               |                                    |
+               v                                    v
+     +--> [ Multi-Head ]                  +--> [ Masked Multi-Head ]
+     |    (Self-Attention)                |    (Causal Self-Attn)
+     |         |                                    |
+     +---(+)--[LayerNorm]                 +---(+)--[LayerNorm]
+          |                                    |
+     +----+                               +----+
+     |         |                          |    |
+     |    [ Feed-Forward ]                |    v
+     |    (MLP / SwiGLU)                  |  [ Multi-Head ] <=== Cross-Attention
+     |         |                          |  (Cross-Attn)        (Keys/Values from
+     +---(+)--[LayerNorm]                 |    |                  Encoder Output)
+          |                               +---(+)--[LayerNorm]
+          v                                    |
+       (To Decoder)                       +----+
+                                          |    |
+                                          |    v
+                                          |  [ Feed-Forward ]
+                                          |    |
+                                          +---(+)--[LayerNorm]
+                                               |
+                                               v
+                                          [ Linear + Softmax ]
+```
 
-**Given:**  
-- Unscaled dot-product matrix for $N=2$ tokens: $\mathbf{A} = \begin{bmatrix} 1.0 & 2.0 \\ 1.0 & 2.0 \end{bmatrix}$
-- Masking Rule: Set upper triangle elements ($j > i$) to $-\infty$ before computing Softmax.
+### 1. The Encoder
+Composed of a stack of $N$ identical layers (typically $N = 6, 12, 32$). Each layer has two sub-components:
+1. **Multi-Head Self-Attention:** Allows tokens to gather bidirectional context from all other tokens in the sequence.
+2. **Feed-Forward Network (FFN):** Applies two linear transformations separated by a non-linear activation independently to each position:
+   $$\text{FFN}(\mathbf{x}) = \max(0, \mathbf{x}\mathbf{W}_1 + \mathbf{b}_1)\mathbf{W}_2 + \mathbf{b}_2$$
+   Typically, the intermediate hidden dimension expands to $4 \times d_{\text{model}}$.
 
-**Solution steps:**
-
-01. **Apply Causal Masking to matrix $\mathbf{A}$:**
-    - Position $(1, 2)$ represents Token 1 attending to future Token 2 $\implies$ Set to $-\infty$.
-    - Position $(1, 1)$, $(2, 1)$, and $(2, 2)$ remain unmasked.
-    $$\mathbf{A}_{\text{masked}} = \begin{bmatrix} 1.0 & -\infty \\ 1.0 & 2.0 \end{bmatrix}$$
-
-02. **Compute Row 1 Softmax ($[1.0, -\infty]$):**
-    - $e^{1.0} \approx 2.7183$
-    - $e^{-\infty} = 0.0000$
-    - $\text{Sum} = 2.7183 + 0.0000 = 2.7183$
-    - $S_{11} = \frac{2.7183}{2.7183} = 1.00 \quad (100\%)$
-    - $S_{12} = \frac{0.0000}{2.7183} = 0.00 \quad (0\%)$
-
-03. **Compute Row 2 Softmax ($[1.0, 2.0]$):**
-    - $e^{1.0} \approx 2.7183, \quad e^{2.0} \approx 7.3891 \implies \text{Sum} = 10.1074$
-    - $S_{21} = \frac{2.7183}{10.1074} \approx 0.269 \quad (26.9\%)$
-    - $S_{22} = \frac{7.3891}{10.1074} \approx 0.731 \quad (73.1\%)$
-
-04. **Analyze Causal Masking Result:**  
-    Row 1 attention weights are $[1.0, 0.0]$. Causal masking forces Token 1 to assign exactly $0\%$ attention to future Token 2, enabling autoregressive text generation without cheating.
-
-**Answer:**  
-Masking sets future logit to $-\infty$, yielding attention weights $[1.0, 0.0]$ for Token 1.
-
----
-
-## 7. COMMON MISTAKES (100-150 words)
-
-❌ **MISTAKE:** Omitting the scaling factor $\sqrt{d_k}$ in Scaled Dot-Product Attention ($\frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}}$).  
-✅ **FIX:** Always divide by $\sqrt{d_k}$ before applying Softmax.  
-**WHY:** For large key dimensions ($d_k = 128$), unscaled dot products grow large in magnitude ($100+$). Large inputs push Softmax into saturated regions where derivatives approach zero, causing backpropagation gradients to vanish.
-
-❌ **MISTAKE:** Assuming Self-Attention has linear memory complexity with sequence length $N$.  
-✅ **FIX:** Recognize that standard Self-Attention has **quadratic $O(N^2)$ memory and compute complexity**.  
-**WHY:** Computing the $N \times N$ attention matrix $\mathbf{Q}\mathbf{K}^T$ requires $N^2$ operations, making long sequences ($N > 32,000$) computationally expensive.
-
----
-
-## 8. WHEN TO USE (vs. When NOT to Use) (150-200 words)
-
-**When to Use:**
-- Large Language Models (LLMs), text generation, machine translation, and document summarization.
-- Vision Transformers (ViT) for high-accuracy image classification and multimodal tasks.
-- Complex sequence tasks requiring long-context dependencies ($N > 1,000$).
-
-**When NOT to Use:**
-- Small tabular datasets where XGBoost or Random Forests achieve superior performance with zero tuning.
-- Resource-constrained edge microcontrollers where $O(N^2)$ attention memory overhead exceeds hardware limits.
-
-**The Boundary:**  
-For text, code, or multimodal sequence modeling where parallel GPU training is available, use **Transformers**. For small tabular data, use **Tree Ensembles**.
+### 2. The Decoder
+Designed for auto-regressive generation. Contains three sub-components per layer:
+1. **Masked Multi-Head Self-Attention:** Prevents positions from attending to future tokens.
+2. **Cross-Attention (Encoder-Decoder Attention):** Queries ($\mathbf{Q}$) originate from the previous decoder layer, while Keys ($\mathbf{K}$) and Values ($\mathbf{V}$) originate from the final output of the Encoder. This allows the decoder to extract relevant information from the source sequence.
+3. **Feed-Forward Network (FFN).**
 
 ---
 
-## 9. CONNECTIONS TO OTHER TOPICS (100-150 words)
+### 3. Causal / Look-Ahead Masking
+During auto-regressive generation, token $t$ can only depend on previous tokens $1, \dots, t-1$. During training, to process the entire sequence in parallel without leaking future ground-truth tokens, a **causal mask** $\mathbf{M}$ is added to the attention scores prior to softmax:
 
-**Builds on:**
-- **RNN & LSTM Networks:** Replaces sequential recurrence with parallel Self-Attention.
-- **Activation Functions:** Uses Softmax for attention scaling and GELU inside Feed-Forward blocks.
+$$M_{i, j} = \begin{cases} 0 & \text{if } j \le i \\ -\infty & \text{if } j > i \end{cases}$$
 
-**Enables:**
-- **Large Language Models (LLMs):** Foundation architecture for GPT-4, LLaMA, Claude, and Gemini.
-- **Vision Transformers (ViT):** Applying Transformer blocks to sequence of image patches.
+$$\mathbf{A}_{\text{masked}} = \text{softmax}\left( \frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}} + \mathbf{M} \right)$$
 
----
-
-## 10. REAL-WORLD APPLICATION (200-250 words)
-
-**Industry Use Case:** Enterprise AI Code Generation Assistant  
-A cloud software provider builds an automated code completion assistant evaluating context windows of $N = 8,192$ tokens.
-
-**Implementation Workflow:**
-1. **Architecture:** 32-layer Decoder-only Transformer ($d_{\text{model}} = 4096$, $h = 32$ attention heads).
-2. **Positional Encoding:** Rotary Position Embedding (RoPE) to support dynamic context scaling.
-3. **Causal Masking:** Ensures autoregressive code generation generates one token at a time.
-4. **Parallel Pre-training:** Pre-trained on 2 trillion tokens of source code across 1,024 GPUs using 100% parallel matrix operations.
-5. **Business Impact:** Serves 500,000 software developers, accelerating daily coding output by $35\%$ with an $89\%$ line-acceptance rate.
+Because $e^{-\infty} = 0$, all future attention weights are set to exact zero, preventing information leakage from future tokens.
 
 ---
 
-## INTERVIEW QUESTION (100-150 words)
-
-**Difficulty:** Hard  
-**Question:** *"Derive Scaled Dot-Product Attention $\text{Softmax}\left(\frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}}\right)\mathbf{V}$, explain why the $\sqrt{d_k}$ scaling factor is necessary, and why self-attention requires positional encodings."*
-
-**Expected Answer:**  
-Self-attention projects inputs into $\mathbf{Q}=\mathbf{X}\mathbf{W}_Q, \mathbf{K}=\mathbf{X}\mathbf{W}_K, \mathbf{V}=\mathbf{X}\mathbf{W}_V$. Dot-product $\mathbf{Q}\mathbf{K}^T$ measures similarity between all token pairs, Softmax normalizes rows into probability weights, and multiplication by $\mathbf{V}$ aggregates context values. The **$\sqrt{d_k}$ scaling factor** is necessary because assuming components of $\mathbf{q}$ and $\mathbf{k}$ are independent random variables with zero mean and unit variance, their dot product $\mathbf{q} \cdot \mathbf{k} = \sum_{i=1}^{d_k} q_i k_i$ has mean $0$ and variance $d_k$. For large $d_k$ (e.g., $128$), dot products grow large, pushing Softmax into saturated regions with near-zero gradients. Scaling by $\sqrt{d_k}$ restores unit variance. **Positional Encodings** are required because self-attention is permutation-invariant ($\text{Attention}(P\mathbf{X}) = P\text{Attention}(\mathbf{X})$); without positional encodings, a Transformer treats *"dog bites man"* identically to *"man bites dog"*.
+### 4. Normalization: Post-LN vs. Pre-LN & RMSNorm
+- **Post-LN (Original Transformer):** $\mathbf{x}_{l+1} = \text{LayerNorm}(\mathbf{x}_l + \text{SubLayer}(\mathbf{x}_l))$. Gradients through un-normalized residual paths require careful learning rate warmup to avoid early divergence.
+- **Pre-LN (Modern Standard):** $\mathbf{x}_{l+1} = \mathbf{x}_l + \text{SubLayer}(\text{LayerNorm}(\mathbf{x}_l))$. The identity residual path is completely clean, stabilizing gradients and allowing robust training without sensitive warmup tuning.
+- **RMSNorm (Root Mean Square Normalization; Zhang & Sennrich, 2019):** Simplifies LayerNorm by enforcing scaling invariance without computing mean offsets:
+  $$\bar{a}_i = \frac{a_i}{\text{RMS}(\mathbf{a})} g_i, \quad \text{where } \text{RMS}(\mathbf{a}) = \sqrt{\frac{1}{d} \sum_{i=1}^d a_i^2}$$
+  Saves $7-10\%$ compute time per layer without degrading accuracy.
 
 ---
 
-## KEY TAKEAWAYS (50 words max)
+## Attention Variants & Modern Innovations
 
-- **Self-Attention:** $\text{Softmax}\left(\frac{\mathbf{Q}\mathbf{K}^T}{\sqrt{d_k}}\right)\mathbf{V}$ connects all tokens in $O(1)$ operations.
-- **Parallelism:** Replaces sequential RNN loops with 100% parallel GPU matrix math.
-- **$\sqrt{d_k}$ Scaling:** Prevents Softmax gradient saturation.
-- **Positional Encoding:** Injects sequence order into permutation-invariant self-attention.
-- Foundation architecture powering modern LLMs (GPT-4, LLaMA, Claude).
+### 1. Multi-Query Attention (MQA) & Grouped-Query Attention (GQA)
+During LLM auto-regressive inference, caching previous Key and Value vectors (**KV Cache**) consumes massive GPU memory bandwidth.
+
+```
+Multi-Head Attention (MHA):     Grouped-Query Attention (GQA):    Multi-Query Attention (MQA):
+Queries: [Q1] [Q2] [Q3] [Q4]    Queries: [Q1] [Q2] [Q3] [Q4]     Queries: [Q1] [Q2] [Q3] [Q4]
+Keys:    [K1] [K2] [K3] [K4]    Keys:        [K1]       [K2]     Keys:               [K1]
+Values:  [V1] [V2] [V3] [V4]    Values:      [V1]       [V2]     Values:             [V1]
+```
+
+- **MHA:** $h$ Query heads, $h$ Key heads, $h$ Value heads.
+- **MQA (Shazeer, 2019):** $h$ Query heads share a **single** Key head and **single** Value head, reducing KV cache size by a factor of $h$.
+- **GQA (Ainslie et al., 2023):** Divides query heads into $G$ groups, with each group sharing one Key and Value head. Interpolates between MHA accuracy and MQA speed (standard in LLaMA-2/3, Mistral).
+
+### 2. FlashAttention (Dao et al., 2022)
+Standard attention materializes the intermediate $T \times T$ attention matrix in slow GPU High-Bandwidth Memory (HBM), causing a memory I/O bottleneck.
+**FlashAttention** computes exact attention using **tiling**:
+- Loads blocks of $\mathbf{Q}, \mathbf{K}, \mathbf{V}$ into fast on-chip GPU SRAM.
+- Computes partial softmax normalizations incrementally using the online softmax trick.
+- Never writes the full $T \times T$ matrix to HBM, achieving $2-4\times$ speedups and reducing memory complexity from $\mathcal{O}(T^2)$ to $\mathcal{O}(T)$.

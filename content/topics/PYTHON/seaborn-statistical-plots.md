@@ -8,9 +8,13 @@
 
 ## 1. CORE CONCEPT
 
-**Seaborn** is a high-level statistical visualization library built on top of Matplotlib, designed to integrate seamlessly with Pandas `DataFrames`. 
+**Seaborn** is a high-level statistical visualization library built on top of Matplotlib. It is designed to integrate seamlessly with Pandas `DataFrames`.
 
-While Matplotlib requires writing multi-line loops to group data by categories or calculate confidence intervals, Seaborn operates directly on DataFrame columns. It automatically performs statistical estimation (such as mean estimation, bootstrapped confidence intervals, kernel density calculations) and semantic mapping (mapping variables to `hue`, `style`, `col`, and `row` axes).
+While Matplotlib requires writing multi-line loops to group data by categories or calculate confidence intervals, Seaborn operates directly on DataFrame columns.
+
+It automatically performs:
+- Statistical estimation, such as mean estimation, bootstrapped confidence intervals, and kernel density calculations.
+- Semantic mapping, mapping variables to `hue`, `style`, `col`, and `row` axes.
 
 Seaborn features two tiers of functions:
 1. **Axes-level functions (`sns.histplot`, `sns.boxplot`, `sns.scatterplot`):** Plot directly onto a specified pre-existing Matplotlib `Axes` object.

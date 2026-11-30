@@ -141,34 +141,36 @@ Feature $x_1$ has an MDI Feature Importance score of $0.25$ ($25\%$).
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - Tabular datasets with medium-to-large feature counts ($p = 10$ to $1,000$).
 - You need a high-performance baseline that works out-of-the-box without extensive hyperparameter tuning.
 - Dataset contains missing values, mixed data types, or non-linear feature interactions.
 
-**When NOT to Use:**
+### When NOT to Use
 - Ultra-high-dimensional sparse text data (e.g., TF-IDF text vectors with $p > 100,000$), where Linear SVM or Logistic Regression perform better.
 - Ultra-low latency edge devices where storing and querying $500$ trees violates memory or latency constraints.
 
-**The Boundary:**  
+### The Boundary
 For tabular data where low-variance accuracy and out-of-the-box reliability are needed, use **Random Forest**. If data is sparse text or sequence-based, use Linear Models or Deep Learning.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Ensemble Learning and Bagging:** Uses bootstrapping and majority voting as its core ensemble engine.
 - **Decision Tree Fundamentals & Gini Impurity:** Uses randomized CART decision trees as base estimators.
 
-**Enables:**
+### Enables
 - **Extra-Trees (Extremely Randomized Trees):** Randomizes split thresholds in addition to feature subsets.
 - **Isolation Forests:** Adapts Random Forest architecture for unsupervised anomaly detection.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** E-Commerce Customer Churn Prediction  
+### Industry Use Case: E-Commerce Customer Churn Prediction
+
 A subscription SaaS provider builds a model to predict whether a customer will cancel their subscription ($y=1$) within 30 days.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Feature Engineering:** Extract 64 features per user (login frequency, support tickets, billing plan, feature usage metrics).
 2. **Model Setup:** Train a `RandomForestClassifier` with $B = 300$ trees and $m = \sqrt{64} = 8$ random features per split.
 3. **Out-Of-Bag Evaluation:** Monitor OOB score during training, reaching $92.4\%$ validation accuracy without requiring a separate validation split.
@@ -180,7 +182,8 @@ A subscription SaaS provider builds a model to predict whether a customer will c
 **Difficulty:** Hard  
 **Question:** *"Why does Random Forest select a random subset of features $m = \sqrt{p}$ at every node split, and how does this mathematically improve upon standard Bagging?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 In standard Bagging, strong dominant features are selected at the root nodes of almost all bootstrap trees, causing trees to be structurally similar and highly correlated ($\rho \approx 1$). According to the ensemble variance equation $\text{Var} = \rho \sigma^2 + \frac{1-\rho}{B} \sigma^2$, as $B \to \infty$, variance is bounded by $\rho \sigma^2$. By restricting each split to $m = \sqrt{p}$ random features, Random Forest forces trees to split on secondary features when dominant ones are excluded. This decorrelates the trees, driving pairwise correlation $\rho \to 0$ and maximizing overall ensemble variance reduction.
 
 ## KEY TAKEAWAYS

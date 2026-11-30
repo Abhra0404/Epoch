@@ -5,12 +5,10 @@ import Link from "next/link";
 import { 
   BookOpen, 
   Search, 
-  CheckCircle2, 
   ArrowLeft, 
   ArrowRight, 
   ChevronRight, 
-  Clock, 
-  Bookmark,
+  ChevronDown,
   Maximize,
   Minimize,
   Menu,
@@ -25,14 +23,12 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 interface NotesClientViewProps {
   topics: TopicItem[];
   currentSlug: string;
-  subject?: "machine-learning" | "deep-learning" | "nlp" | "python-libraries";
+  subject?: "machine-learning" | "deep-learning" | "nlp" | "python-libraries" | "generative-ai" | "agentic-ai";
   subjectTitle?: string;
 }
 
 export function NotesClientView({ topics, currentSlug, subject = "machine-learning", subjectTitle = "Machine Learning" }: NotesClientViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [completedTopics, setCompletedTopics] = useState<string[]>([]);
-  const [bookmarkedTopics, setBookmarkedTopics] = useState<string[]>([]);
   const [focusMode, setFocusMode] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -56,22 +52,52 @@ export function NotesClientView({ topics, currentSlug, subject = "machine-learni
       t.prerequisites.toLowerCase().includes(searchQuery.toLowerCase()) ||
       t.slug.toLowerCase().includes(searchQuery.toLowerCase())
   );
+  const topicGroups =
+    subject === "machine-learning"
+      ? [
+          { title: "Linear Regression", topics: topics.slice(0, 5) },
+          { title: "Logistic Regression", topics: topics.slice(5, 8) },
+          { title: "Decision Tree", topics: topics.slice(8, 10) },
+          { title: "Ensemble Learning", topics: topics.slice(10, 12) },
+          {
+            title: "Naive Bayes & K-Nearest Neighbors",
+            topics: topics.slice(12, 14),
+          },
+          { title: "Support Vector Machines", topics: topics.slice(14, 16) },
+          { title: "Classification", topics: topics.slice(16, 18) },
+          { title: "Time Series and Forecasting", topics: topics.slice(18, 19) },
+        ]
+      : subject === "python-libraries"
+        ? [
+            {
+              title: "Data Analysis Tools",
+              topics: topics.slice(0, 5),
+            },
+            {
+              title: "EDA Tools",
+              topics: topics.slice(5, 8),
+            },
+          ]
+        : subject === "deep-learning"
+          ? [
+              { title: "Neural Network Fundamentals", topics: topics.slice(0, 1) },
+              { title: "ANN", topics: topics.slice(1, 5) },
+              { title: "CNN", topics: topics.slice(5, 6) },
+              { title: "RNN", topics: topics.slice(6, 7) },
+              { title: "Transformer", topics: topics.slice(7, 8) },
+            ]
+      : [{ title: subjectTitle, topics }];
+  const matchingTopicSlugs = new Set(filteredTopics.map((topic) => topic.slug));
+  const filteredTopicGroups = topicGroups
+    .map((group) => ({
+      ...group,
+      topics: group.topics.filter((topic) => matchingTopicSlugs.has(topic.slug)),
+    }))
+    .filter((group) => group.topics.length > 0);
 
   const activeIndex = topics.findIndex((t) => t.slug === activeTopic.slug);
   const prevTopic = activeIndex > 0 ? topics[activeIndex - 1] : null;
   const nextTopic = activeIndex < topics.length - 1 ? topics[activeIndex + 1] : null;
-
-  const toggleComplete = (slug: string) => {
-    setCompletedTopics((prev) =>
-      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
-    );
-  };
-
-  const toggleBookmark = (slug: string) => {
-    setBookmarkedTopics((prev) =>
-      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
-    );
-  };
 
   const copyPageLink = () => {
     if (typeof window !== "undefined") {
@@ -81,9 +107,6 @@ export function NotesClientView({ topics, currentSlug, subject = "machine-learni
     }
   };
 
-  const isCompleted = completedTopics.includes(activeTopic.slug);
-  const isBookmarked = bookmarkedTopics.includes(activeTopic.slug);
-
   // Ensure body scroll is preserved
   useEffect(() => {
     document.body.style.overflowY = "auto";
@@ -91,6 +114,58 @@ export function NotesClientView({ topics, currentSlug, subject = "machine-learni
       document.body.style.overflowY = "auto";
     };
   }, [focusMode]);
+
+  const renderTopicDropdown = (onSelect?: () => void) => (
+    <div className="space-y-2">
+      {filteredTopicGroups.length > 0 ? (
+        filteredTopicGroups.map((group) => (
+          <details
+            key={group.title}
+            className="group rounded-2xl border border-border/70 bg-card/70"
+            open
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-3 [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0 text-sm font-semibold text-foreground">
+                {group.title}
+              </span>
+              <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                {group.topics.length}
+                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+              </span>
+            </summary>
+            <nav className="max-h-80 space-y-1 overflow-y-auto border-t border-border/70 p-2">
+              {group.topics.map((topic) => {
+                const isActive = topic.slug === activeTopic.slug;
+                const topicNumber = topics.findIndex((item) => item.slug === topic.slug) + 1;
+
+                return (
+                  <Link
+                    key={topic.slug}
+                    href={`/subjects/${subject}/${topic.slug}`}
+                    onClick={onSelect}
+                    className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs transition-colors ${
+                      isActive
+                        ? "bg-secondary font-semibold text-foreground"
+                        : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
+                    }`}
+                  >
+                    <span className="min-w-0">
+                      <span className="mr-2 text-[10px] font-medium text-muted-foreground/70">
+                        {String(topicNumber).padStart(2, "0")}
+                      </span>
+                      {topic.title}
+                    </span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </details>
+        ))
+      ) : (
+        <p className="px-3 py-2 text-xs text-muted-foreground">No topics found.</p>
+      )}
+    </div>
+  );
 
   return (
     <div className={`min-h-screen bg-background text-foreground font-sans ${focusMode ? "focus-mode" : ""}`}>
@@ -113,32 +188,6 @@ export function NotesClientView({ topics, currentSlug, subject = "machine-learni
 
           {/* Right Action Bar */}
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => toggleComplete(activeTopic.slug)}
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
-                isCompleted
-                  ? "border-accent/30 bg-accent/10 text-accent"
-                  : "border-border bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-              title={isCompleted ? "Marked as done" : "Mark as done"}
-            >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>{isCompleted ? "Done" : "Mark Done"}</span>
-            </button>
-
-            <button
-              onClick={() => toggleBookmark(activeTopic.slug)}
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
-                isBookmarked
-                  ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                  : "border-border bg-secondary/60 text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-              title={isBookmarked ? "Remove bookmark" : "Bookmark topic"}
-            >
-              <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? "fill-current" : ""}`} />
-              <span>{isBookmarked ? "Saved" : "Save"}</span>
-            </button>
-
             <button
               onClick={() => setFocusMode(!focusMode)}
               className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
@@ -167,29 +216,18 @@ export function NotesClientView({ topics, currentSlug, subject = "machine-learni
         {/* Left Sidebar: Topics Navigation (Desktop) */}
         <aside className={`w-80 shrink-0 border-r border-border/80 bg-secondary/40 p-4 hidden lg:block sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto transition-all ${focusMode ? "!hidden" : ""}`}>
           <div className="space-y-4">
-            {/* Module Title & Progress */}
+            {/* Module Title */}
             <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
               <div className="flex items-center gap-2 text-accent text-[11px] font-bold uppercase tracking-wider">
                 <BookOpen className="h-3.5 w-3.5" />
                 Subject Module
-              </div>                    <h2 className="text-base font-bold text-foreground mt-1">{subjectTitle}</h2>
+              </div>
+              <h2 className="mt-1 text-base font-bold text-foreground">
+                {subjectTitle}
+              </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {topics.length} Core Topics • Study Notes
               </p>
-
-              {/* Progress bar */}
-              <div className="mt-3">
-                <div className="flex justify-between text-[11px] text-muted-foreground font-medium mb-1">
-                  <span>Progress</span>
-                  <span>{completedTopics.length} / {topics.length} Done</span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
-                  <div
-                    className="h-full bg-accent transition-all duration-300 rounded-full"
-                    style={{ width: `${(completedTopics.length / topics.length) * 100}%` }}
-                  />
-                </div>
-              </div>
             </div>
 
             {/* Search Filter */}
@@ -212,58 +250,12 @@ export function NotesClientView({ topics, currentSlug, subject = "machine-learni
               )}
             </div>
 
-            {/* Topic List */}
-            <nav className="space-y-2 pt-1">
-              {filteredTopics.map((t, idx) => {
-                const isActive = t.slug === activeTopic.slug;
-                const isDone = completedTopics.includes(t.slug);
-                const isBookmarkedTopic = bookmarkedTopics.includes(t.slug);
-
-                return (
-                  <Link
-                    key={t.slug}
-                    href={`/subjects/${subject}/${t.slug}`}
-                    className={`group block p-3 rounded-2xl border transition-all text-left ${
-                      isActive
-                        ? "border-accent/60 bg-card shadow-xs ring-1 ring-accent/20"
-                        : "border-border/60 bg-card/50 hover:bg-card hover:border-border"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                        Topic 0{idx + 1}
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        {isBookmarkedTopic && <Bookmark className="h-3 w-3 text-amber-500 fill-current" />}
-                        {isDone && <CheckCircle2 className="h-3.5 w-3.5 text-accent" />}
-                      </div>
-                    </div>
-
-                    <h3 className={`text-xs font-semibold mt-1 line-clamp-1 ${
-                      isActive ? "text-accent font-bold" : "text-foreground group-hover:text-accent transition-colors"
-                    }`}>
-                      {t.title}
-                    </h3>
-
-                    <div className="flex items-center gap-2 mt-2 text-[10px] text-muted-foreground">
-                      <span className={`px-1.5 py-0.5 rounded-full border text-[9px] font-medium ${
-                        t.difficulty === "Beginner"
-                          ? "bg-accent/10 text-accent border-accent/20"
-                          : t.difficulty === "Intermediate"
-                          ? "bg-warning/10 text-warning border-warning/20"
-                          : "bg-destructive/10 text-destructive border-destructive/20"
-                      }`}>
-                        {t.difficulty}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="h-2.5 w-2.5" />
-                        {t.readTime}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </nav>
+            <div className="space-y-2 pt-1">
+              <p className="px-1 text-xs font-semibold text-muted-foreground">
+                Contents
+              </p>
+              {renderTopicDropdown()}
+            </div>
           </div>
         </aside>
 
@@ -297,32 +289,7 @@ export function NotesClientView({ topics, currentSlug, subject = "machine-learni
                   <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                 </div>
 
-                {/* Topics Links */}
-                <nav className="space-y-2">
-                  {filteredTopics.map((t, idx) => {
-                    const isActive = t.slug === activeTopic.slug;
-                    const isDone = completedTopics.includes(t.slug);
-
-                    return (
-                      <Link
-                        key={t.slug}
-                        href={`/subjects/${subject}/${t.slug}`}
-                        onClick={() => setMobileDrawerOpen(false)}
-                        className={`block p-3 rounded-xl border text-left transition-all ${
-                          isActive
-                            ? "border-accent bg-accent/5 font-semibold text-accent"
-                            : "border-border bg-card text-foreground"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
-                          <span>Topic 0{idx + 1}</span>
-                          {isDone && <CheckCircle2 className="h-3.5 w-3.5 text-accent" />}
-                        </div>
-                        <div className="text-xs font-medium">{t.title}</div>
-                      </Link>
-                    );
-                  })}
-                </nav>
+                {renderTopicDropdown(() => setMobileDrawerOpen(false))}
               </div>
             </div>
             <div className="flex-1" onClick={() => setMobileDrawerOpen(false)} />

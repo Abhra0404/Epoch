@@ -83,10 +83,12 @@ Visualize tokenization paradigms using a Lego brick analogy:
 
 ## 5. WORKED EXAMPLE 1: Simple Case (300-400 words)
 
-**Problem:**  
+### Problem
+
 Execute 2 iterations of the **Byte-Pair Encoding (BPE)** merge algorithm on a mini-corpus to update the vocabulary.
 
-**Given:**  
+### Given
+
 Corpus word frequencies:
 - `"low"` : 5
 - `"lower"` : 2
@@ -95,7 +97,8 @@ Corpus word frequencies:
 
 Initial character vocabulary: $\mathcal{V} = \{\text{l, o, w, e, r, n, s, t, i, d}\}$
 
-**Solution steps:**
+### Solution
+
 
 01. **Format word representations with character spaces:**
     - `l o w </w>` : 5
@@ -132,23 +135,27 @@ Initial character vocabulary: $\mathcal{V} = \{\text{l, o, w, e, r, n, s, t, i, 
       - `n e w est </w>` : 6
       - `w i d est </w>` : 3
 
-**Answer:**  
+### Answer
+
 After 2 iterations, BPE merges `'e' + 's' \to 'es'` and `'es' + 't' \to 'est'`, adding `'es'` and `'est'` to the vocabulary.
 
 ---
 
 ## 6. WORKED EXAMPLE 2: Common Variation (300-400 words)
 
-**Problem:**  
+### Problem
+
 Trace how a trained BPE subword tokenizer handles an Out-Of-Vocabulary (OOV) word `"unfriendly"` without producing a `<unk>` error.
 
-**Given:**  
+### Given
+
 Trained BPE Vocabulary $\mathcal{V}$ containing:  
 `[ID 101: "un", ID 102: "friend", ID 103: "ly", ID 104: "friendship", ID 105: "ing"]`
 
 Input string: `"unfriendly"`
 
-**Solution steps:**
+### Solution
+
 
 01. **Check exact match in vocabulary:**  
     Search for `"unfriendly"` in $\mathcal{V} \implies$ Not found.
@@ -171,7 +178,8 @@ Input string: `"unfriendly"`
 05. **Construct final Token ID sequence:**
     $$\text{Tokens} = [\text{ID } 101, \text{ID } 102, \text{ID } 103] \equiv [\text{"un"}, \text{"friend"}, \text{"ly"}]$$
 
-**Answer:**  
+### Answer
+
 The tokenizer splits `"unfriendly"` into subwords `["un", "friend", "ly"]` (Token IDs `[101, 102, 103]`), completely avoiding `<unk>` errors.
 
 ---
@@ -190,23 +198,25 @@ The tokenizer splits `"unfriendly"` into subwords `["un", "friend", "ly"]` (Toke
 
 ## 8. WHEN TO USE (vs. When NOT to Use) (150-200 words)
 
-**Tokenizer Selection Guide:**
+### Tokenizer Selection Guide
+
 - **Byte-Level BPE:** Default choice for autoregressive Large Language Models (GPT-4, LLaMA 3, Mistral) with vocabularies of $32,000$ to $128,000$ tokens.
 - **WordPiece:** Best for encoder-only models (BERT, RoBERTa) performing classification or embedding extraction.
 - **SentencePiece (Unigram):** Best for multilingual models (T5, Gemma, PaLM) where input text is raw unsegmented bytes.
 
-**The Boundary:**  
+### The Boundary
+
 If building modern LLMs or multi-domain text processing pipelines, use **Subword Tokenization (BPE/WordPiece)**. Never use pure Word-Level or Character-Level tokenization for Transformer architectures.
 
 ---
 
 ## 9. CONNECTIONS TO OTHER TOPICS (100-150 words)
 
-**Builds on:**
+### Builds on
 - **Transformer Architecture:** Supplies numerical token ID sequences to embedding lookup matrices ($\mathbf{X} = \mathbf{E}_{[\text{tokens}]}$).
 - **Basic Probability & Frequency Statistics:** Drives BPE merge pair optimization.
 
-**Enables:**
+### Enables
 - **BERT Architecture:** Pre-processing input sentences with `[CLS]` and `[SEP]` WordPiece tokens.
 - **GPT Architecture:** Tokenizing prompt inputs for autoregressive text generation.
 - **Multilingual NLP:** Managing cross-lingual tokenization efficiency.
@@ -215,10 +225,14 @@ If building modern LLMs or multi-domain text processing pipelines, use **Subword
 
 ## 10. REAL-WORLD APPLICATION (200-250 words)
 
-**Industry Use Case:** LLM API Billing & Context Window Management  
+### Industry Use Case
+
+LLM API Billing & Context Window Management
+
 Commercial AI providers (OpenAI, Anthropic) charge users per $1,000$ tokens processed and enforce strict context window limits (e.g., 128,000 tokens).
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **User Request:** A user submits a $10,000$-word technical document for summarization.
 2. **Pre-processing:** Pass raw text into the `tiktoken` BPE tokenizer (cl100k_base vocabulary).
 3. **Token Count Calculation:**
@@ -235,7 +249,8 @@ Commercial AI providers (OpenAI, Anthropic) charge users per $1,000$ tokens proc
 **Difficulty:** Medium  
 **Question:** *"Compare Word, Character, and Subword tokenization. How does Byte-Pair Encoding (BPE) construct its vocabulary, and why is Byte-Level BPE preferred for modern LLMs?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 Word-level tokenization causes massive vocabulary sizes ($>1\text{M}$) and frequent Out-Of-Vocabulary (`<unk>`) errors. Character-level tokenization eliminates `<unk>` but creates sequence lengths $4\times$ longer, exploding Transformer $O(N^2)$ attention memory. **Subword tokenization** (BPE) balances both by iteratively merging the most frequent adjacent character pairs in a training corpus until reaching target vocabulary size $V$. Rare words split into subwords (`"un"+"friend"+"ly"`), while common words remain single tokens. **Byte-Level BPE** is preferred for modern LLMs because it initializes its base vocabulary with $256$ raw UTF-8 bytes instead of Unicode characters. This guarantees that *any* text, code, or emoji across any human language can be tokenized with zero `<unk>` fallback tokens.
 
 ---

@@ -8,9 +8,14 @@
 
 ## 1. CORE CONCEPT
 
-**Pandas** is the definitive tabular data manipulation library in Python. Built directly on top of NumPy, Pandas introduces labeled array data structures: the 1D **`Series`** and the 2D **`DataFrame`**. 
+**Pandas** is the definitive tabular data manipulation library in Python. Built directly on top of NumPy, Pandas introduces labeled array data structures:
 
-While raw NumPy arrays operate using purely integer position indices, Pandas objects bind explicit semantic row labels (`Index`) and column labels (`Columns`) to the data. This metadata enables automated index alignment during arithmetic operations, rich missing data handling (`NaN`/`NA`), and intuitive database-style aggregations and joins.
+- The 1D **`Series`**.
+- The 2D **`DataFrame`**.
+
+Raw NumPy arrays operate using purely integer position indices. Pandas objects bind explicit semantic row labels (`Index`) and column labels (`Columns`) to the data.
+
+This metadata enables automated index alignment during arithmetic operations, rich missing data handling (`NaN`/`NA`), and intuitive database-style aggregations and joins.
 
 Under the hood:
 - A `Series` contains an `array` (NumPy ndarray or ExtensionArray) plus an `index`.
@@ -112,11 +117,11 @@ Given a DataFrame of employee scores with missing values (`NaN`), filter out emp
 
 **Step-by-Step Solution:**
 
-01. **Calculate Department Medians:**
+1. **Calculate Department Medians:**
     - Engineering median: $\text{median}(85.0, 95.0) = 90.0$
     - HR median: $\text{median}(70.0) = 70.0$
 
-02. **Impute Missing Values:**
+2. **Impute Missing Values:**
     ```text
       Department  Score
     0 Eng         85.0
@@ -126,12 +131,12 @@ Given a DataFrame of employee scores with missing values (`NaN`), filter out emp
     4 HR          70.0  <-- imputed
     ```
 
-03. **Apply Boolean Mask (`Department == 'Eng'` AND `Score >= 80`):**
+3. **Apply Boolean Mask (`Department == 'Eng'` AND `Score >= 80`):**
     - Row 0: Eng (85.0) $\ge 80 \implies \text{True}$
     - Row 1: Eng (90.0) $\ge 80 \implies \text{True}$
     - Row 3: Eng (95.0) $\ge 80 \implies \text{True}$
 
-04. **Compute Filtered Mean:**
+4. **Compute Filtered Mean:**
     $$\text{Mean} = \frac{85.0 + 90.0 + 95.0}{3} = \frac{270.0}{3} = 90.0$$
 
 ---

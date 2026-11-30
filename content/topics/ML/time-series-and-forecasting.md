@@ -152,35 +152,37 @@ The differenced stationary series is $\Delta y = [5, 7, 8]$, predicting $y_5 = 1
 
 ## 8. WHEN TO USE (vs. When NOT to Use)
 
-**When to Use:**
+### When to Use
 - Data observations are chronologically ordered over continuous regular time intervals.
 - The goal is projecting future trajectories ($y_{t+h}$) based on historical patterns, seasonality, and lags.
 - Financial stock pricing, retail demand planning, electricity grid loading, and web traffic forecasting.
 
-**When NOT to Use:**
+### When NOT to Use
 - Data sample order does not matter (independent i.i.d. observations).
 - Time steps are irregular or missing massive un-trackable gaps without proper resampling.
 
-**The Boundary:**  
+### The Boundary
 If target $y_t$ depends on past values ($y_{t-1}, y_{t-2}$) or seasonal cycles, use **Time Series Forecasting**. If observations are independent cross-sectional samples, use standard **Regression**.
 
 ## 9. CONNECTIONS TO OTHER TOPICS
 
-**Builds on:**
+### Builds on
 - **Simple Linear Regression:** Serves as the basis for deterministic trend fitting.
 - **Regression Evaluation (RMSE, MAE):** Adapts evaluation metrics to time series forecasts (adding MAPE and MASE).
 
-**Enables:**
+### Enables
 - **ARIMA / SARIMAX:** Modeling autoregressive, moving average, and exogenous variables.
 - **Prophet & Holt-Winters:** Decomposable additive models with seasonal trend adjustments.
 - **Deep Temporal Models (LSTM, GRU, Temporal Fusion Transformers):** Using deep learning for multi-horizon time series forecasting.
 
 ## 10. REAL-WORLD APPLICATION
 
-**Industry Use Case:** E-Commerce Supply Chain Demand Forecasting  
+### Industry Use Case: E-Commerce Supply Chain Demand Forecasting
+
 A global retailer forecasts daily unit demand for 100,000 products to optimize warehouse replenishment.
 
-**Implementation Workflow:**
+### Implementation Workflow
+
 1. **Data Ingestion:** Pull daily sales histories over 3 years ($T = 1,095$ days) for each product SKU.
 2. **Feature Engineering:** Create lagged features ($y_{t-1}, y_{t-7}, y_{t-365}$), rolling 7-day moving averages, and holiday indicator flags.
 3. **Stationarity & Transformation:** Perform ADF test; apply log-transform and 7-day seasonal differencing to remove annual trends.
@@ -193,7 +195,8 @@ A global retailer forecasts daily unit demand for 100,000 products to optimize w
 **Difficulty:** Hard  
 **Question:** *"Why is standard K-Fold Cross-Validation mathematically invalid for time series data, what is Stationarity, and how does the Augmented Dickey-Fuller (ADF) test verify it?"*
 
-**Expected Answer:**  
+### Expected Answer
+
 Standard $K$-Fold Cross-Validation is invalid because it shuffles data randomly, creating **temporal data leakage** where future information ($y_{t+1}$) leaks into past training sets ($y_t$), violating chronological ordering. **Stationarity** means a series' statistical properties (mean, variance, autocovariance) are constant over time. The **Augmented Dickey-Fuller (ADF) test** tests for the presence of a unit root (null hypothesis $H_0$: series is non-stationary). An ADF $p\text{-value} < 0.05$ rejects $H_0$, confirming stationarity. If $p \ge 0.05$, differencing ($d=1$) must be applied to make the series stationary before modeling.
 
 ## KEY TAKEAWAYS
