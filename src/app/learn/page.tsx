@@ -37,7 +37,7 @@ const subjectGroups = [
         badge: "8 Topics",
         status: "Available",
         slug: "/subjects/python-libraries",
-        accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
+        accent: "text-foreground bg-foreground/10 border-foreground/20",
       },
       {
         id: "machine-learning",
@@ -47,7 +47,7 @@ const subjectGroups = [
         badge: "19 Topics",
         status: "Available",
         slug: "/subjects/machine-learning",
-        accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
+        accent: "text-foreground bg-foreground/10 border-foreground/20",
       },
       {
         id: "llm-foundations",
@@ -57,7 +57,7 @@ const subjectGroups = [
         badge: "0 Topics",
         status: "Coming Soon",
         slug: "/subjects/llm-foundations",
-        accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
+        accent: "text-foreground bg-foreground/10 border-foreground/20",
       },
     ],
   },
@@ -75,7 +75,7 @@ const subjectGroups = [
         badge: "8 Topics",
         status: "Available",
         slug: "/subjects/deep-learning",
-        accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
+        accent: "text-foreground bg-foreground/10 border-foreground/20",
       },
       {
         id: "nlp",
@@ -85,7 +85,7 @@ const subjectGroups = [
         badge: "7 Topics",
         status: "Available",
         slug: "/subjects/nlp",
-        accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
+        accent: "text-foreground bg-foreground/10 border-foreground/20",
       },
       {
         id: "cv",
@@ -95,7 +95,7 @@ const subjectGroups = [
         badge: "6 Topics",
         status: "Available",
         slug: "/subjects/computer-vision",
-        accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
+        accent: "text-foreground bg-foreground/10 border-foreground/20",
       },
     ],
   },
@@ -113,7 +113,7 @@ const subjectGroups = [
         badge: "6 Topics",
         status: "Available",
         slug: "/subjects/generative-ai",
-        accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
+        accent: "text-foreground bg-foreground/10 border-foreground/20",
       },
       {
         id: "agentic-ai",
@@ -123,7 +123,7 @@ const subjectGroups = [
         badge: "8 Topics",
         status: "Available",
         slug: "/subjects/agentic-ai",
-        accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
+        accent: "text-foreground bg-foreground/10 border-foreground/20",
       },
       {
         id: "mlops",
@@ -133,7 +133,7 @@ const subjectGroups = [
         badge: "0 Modules",
         status: "Coming Soon",
         slug: "/subjects/mlops",
-        accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
+        accent: "text-foreground bg-foreground/10 border-foreground/20",
       },
     ],
   },
@@ -156,8 +156,8 @@ export default function LearnPage() {
           <section key={group.id} className="mt-16">
             {/* Category Header */}
             <div className="flex items-center gap-3 mb-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-900/20 bg-gray-900/5">
-                <group.icon className="h-5 w-5 text-gray-900" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-foreground/20 bg-foreground/5">
+                <group.icon className="h-5 w-5 text-foreground" />
               </div>
               <div>
                 <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">{group.title}</h2>
@@ -181,7 +181,7 @@ export default function LearnPage() {
                         </span>
                       </div>
 
-                      <h3 className="mt-5 font-display text-xl font-bold tracking-tight text-foreground group-hover:text-gray-900 transition-colors">
+                      <h3 className="mt-5 font-display text-xl font-bold tracking-tight text-foreground group-hover:text-accent transition-colors">
                         {cat.title}
                       </h3>
                       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -193,7 +193,7 @@ export default function LearnPage() {
                       <span className="text-xs font-medium text-muted-foreground">{cat.badge}</span>
                       <Link
                         href={cat.slug}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-900 group-hover:translate-x-0.5 transition-transform"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground group-hover:translate-x-0.5 transition-transform"
                       >
                         Explore Domain
                         <ArrowRight className="h-3.5 w-3.5" />

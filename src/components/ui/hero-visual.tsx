@@ -140,9 +140,9 @@ export function HeroVisual() {
           className="hero-visual-chip absolute z-20 rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold backdrop-blur-sm"
           style={{
             ...chip.style,
-            borderColor: "var(--border)",
-            background: "var(--background)",
-            color: "var(--muted-foreground)",
+            borderColor: "var(--hero-visual-edge)",
+            background: "var(--hero-visual-chip-bg)",
+            color: "var(--foreground)",
             boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
             animationDelay: `${chip.delay}s`,
           }}
@@ -167,8 +167,8 @@ export function HeroVisual() {
             y1={e.y1}
             x2={e.x2}
             y2={e.y2}
-            stroke="var(--border)"
-            strokeWidth={0.9}
+            stroke="var(--hero-visual-edge)"
+            strokeWidth={1}
           />
         ))}
 
@@ -190,7 +190,7 @@ export function HeroVisual() {
                   cy={node.y}
                   r={R}
                   fill="none"
-                  stroke="var(--muted-foreground)"
+                  stroke="var(--hero-visual-ring)"
                   strokeWidth={0.8}
                   style={{ animationDelay: `${node.ni * 0.38}s` }}
                 />
@@ -203,8 +203,8 @@ export function HeroVisual() {
                 cy={node.y}
                 r={R}
                 style={{
-                  fill: "var(--background)",
-                  stroke: "var(--border)",
+                  fill: "var(--hero-visual-node-fill)",
+                  stroke: "var(--hero-visual-node-stroke)",
                   animationDelay: `${node.li * 0.1 + node.ni * 0.055}s`,
                 }}
                 strokeWidth={1.5}

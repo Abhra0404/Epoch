@@ -31,7 +31,7 @@ export function ComingSoonView({ subjectTitle, subjectDescription, topics }: Com
     <div className="min-h-screen bg-background font-sans">
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
         <header className="mb-10 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/50 bg-amber-500/10 px-4 py-1.5 text-sm font-semibold text-amber-700 mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/50 bg-amber-500/10 px-4 py-1.5 text-sm font-semibold text-amber-700 dark:text-amber-300 mb-4">
             <AlertCircle className="h-4 w-4" />
             Under Development
           </div>
@@ -52,17 +52,17 @@ export function ComingSoonView({ subjectTitle, subjectDescription, topics }: Com
                   href={`/subjects/computer-vision/${topic.slug}`}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
                     index === currentIndex
-                      ? "bg-gray-900 text-white shadow-sm"
-                      : "text-muted-foreground hover:bg-gray-100 dark:hover:bg-gray-800"
+                      ? "bg-gray-900 text-white shadow-sm dark:bg-secondary dark:text-foreground"
+                      : "text-muted-foreground hover:bg-gray-100 dark:hover:bg-secondary"
                   }`}
                   onClick={(e) => {
                     e.preventDefault();
                     goToTopic(index);
                   }}
                 >
-                  <BookOpen className={`h-4 w-4 flex-shrink-0 ${index === currentIndex ? "text-white" : "text-muted-foreground"}`} />
+                  <BookOpen className={`h-4 w-4 flex-shrink-0 ${index === currentIndex ? "text-white dark:text-foreground" : "text-muted-foreground"}`} />
                   <span className="truncate">{topic.title}</span>
-                  <span className="ml-auto text-xs px-2 py-0.5 rounded-full border border-amber-500/50 bg-amber-500/10 text-amber-700">
+                  <span className="ml-auto text-xs px-2 py-0.5 rounded-full border border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300">
                     {topic.status}
                   </span>
                 </Link>

@@ -146,8 +146,8 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
 
       setHtml(sanitized);
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : "Unknown error";
-      setHtml(`<div style="color: var(--destructive, #ef4444);">Error rendering markdown: ${errorMsg}</div>`);
+      console.error("Failed to render markdown:", error);
+      setHtml('<div style="color: var(--destructive, #ef4444);">Unable to render markdown.</div>');
     }
   };
 

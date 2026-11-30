@@ -30,6 +30,11 @@
   --ring: #000000;
   --sidebar: #f4f4f0;
   --sidebar-foreground: #000000;
+  --hero-visual-edge: var(--border);
+  --hero-visual-node-fill: var(--background);
+  --hero-visual-node-stroke: var(--border);
+  --hero-visual-ring: var(--muted-foreground);
+  --hero-visual-chip-bg: var(--background);
   --paper-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.03);
   --paper-shadow-md: 0 4px 20px rgba(0, 0, 0, 0.04);
   --paper-shadow-lg: 0 20px 60px -15px rgba(0, 0, 0, 0.05);
@@ -59,6 +64,11 @@
   --ring: #ffffff;
   --sidebar: #1f1f1f;
   --sidebar-foreground: #ffffff;
+  --hero-visual-edge: #737373;
+  --hero-visual-node-fill: #262626;
+  --hero-visual-node-stroke: #d4d4d4;
+  --hero-visual-ring: #d4d4d4;
+  --hero-visual-chip-bg: #262626;
 }
 
 /* Dark mode: lighter font weights for readability on dark backgrounds */

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Compass,
   Play,
@@ -26,7 +25,7 @@ import { papers } from "@/lib/research/data";
 const topicCount = getAllTopicSlugs().length;
 
 export const metadata: Metadata = {
-  title: "epoch — AI & ML Learning Platform",
+  title: "Epoch — AI & ML Learning Platform",
   description: `Explore ${topicCount} AI/ML topic notes, learning roadmaps, interactive experiments, curated resources, and research paper summaries.`,
 };
 
@@ -37,7 +36,6 @@ const platformFeatures = [
     desc: "Explore topic notes across machine learning, deep learning, Python, NLP, computer vision, generative AI, and agentic systems.",
     icon: BookOpen,
     href: "/learn",
-    color: "text-stone-900 dark:text-stone-100",
   },
   {
     label: "Roadmaps",
@@ -45,7 +43,6 @@ const platformFeatures = [
     desc: "Branching skill paths from fundamentals to applied topics, with notes linked where available.",
     icon: Compass,
     href: "/roadmaps",
-    color: "text-stone-900 dark:text-stone-100",
   },
   {
     label: "Playground",
@@ -53,7 +50,6 @@ const platformFeatures = [
     desc: "Adjust model and optimizer settings in browser-based experiments to explore their effects.",
     icon: Play,
     href: "/playground",
-    color: "text-stone-900 dark:text-stone-100",
   },
   {
     label: "Resources",
@@ -61,7 +57,6 @@ const platformFeatures = [
     desc: "Browse books, courses, documentation, articles, and learning channels from external providers.",
     icon: Library,
     href: "/resources",
-    color: "text-stone-900 dark:text-stone-100",
   },
   {
     label: "Research",
@@ -69,7 +64,6 @@ const platformFeatures = [
     desc: `${papers.length} papers with paper-specific summaries, concepts, and direct PDF links.`,
     icon: FileCode2,
     href: "/research",
-    color: "text-stone-900 dark:text-stone-100",
   },
 ];
 
@@ -180,52 +174,69 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── 5 PLATFORM ENVIRONMENTS ──────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-        <div className="max-w-2xl mb-12">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Platform Suite
-          </p>
-          <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight">
-            Five environments, one coherent system.
-          </h2>
-          <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-            Each environment is designed to reinforce the others — read a note,
-            run it in the playground, follow the roadmap, check the research.
-          </p>
+      {/* ── PLATFORM SUITE ──────────────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+        <div className="mb-10 flex flex-col gap-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              Platform Suite
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Move from ideas to practice.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              Explore connected tools for learning, experimenting, and discovering
+              AI research.
+            </p>
+          </div>
+          <span className="w-fit rounded-full border border-border bg-card px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            {platformFeatures.length} ways to explore
+          </span>
         </div>
 
-        <div className="grid gap-px border border-border rounded-[2rem] overflow-hidden bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {platformFeatures.map((feat) => {
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          {platformFeatures.map((feat, index) => {
             const Icon = feat.icon;
+            const isLearn = feat.label === "Learn";
+            const isWideCard = index >= 3;
             return (
               <Link
                 key={feat.label}
                 href={feat.href}
-                className={`group relative bg-card p-7 transition-colors hover:bg-secondary flex flex-col justify-between min-h-52 ${
-                  feat.label === "Learn" ? "sm:col-span-2 lg:col-span-2" : ""
+                className={`group relative isolate flex min-h-56 flex-col justify-between overflow-hidden rounded-[1.75rem] border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground sm:p-7 ${
+                  isLearn
+                    ? "border-foreground/20 bg-secondary/60 hover:border-foreground/40 sm:col-span-2 lg:col-span-2"
+                    : `border-border bg-card hover:border-foreground/25 hover:bg-secondary/60 sm:col-span-1 ${
+                        isWideCard ? "lg:col-span-3" : "lg:col-span-2"
+                      }`
                 }`}
               >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      {feat.title}
+                <div className="relative">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border bg-background/80 transition-transform duration-200 group-hover:scale-105">
+                      <Icon className="h-5 w-5 text-foreground" aria-hidden="true" />
+                    </div>
+                    <span className="font-mono text-[10px] font-semibold tracking-wider text-muted-foreground/70">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
-                    <ArrowUpRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                   </div>
-                  <div className="mt-4 flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-secondary">
-                    <Icon className="h-5 w-5" />
+                  <div className="mt-8">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                      {feat.title}
+                    </p>
+                    <h3 className="mt-2 font-display text-xl font-bold tracking-tight text-foreground">
+                      {feat.label}
+                    </h3>
+                    <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+                      {feat.desc}
+                    </p>
                   </div>
-                  <h3 className="mt-4 font-display text-base font-bold tracking-tight">
-                    {feat.label}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    {feat.desc}
-                  </p>
                 </div>
-                <div className="mt-6 flex items-center gap-1 text-xs font-bold">
-                  Explore
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                <div className="relative mt-8 flex items-center justify-between border-t border-border/70 pt-4 text-xs font-bold text-foreground">
+                  <span>Explore {feat.label}</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background/70 transition-all duration-200 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background">
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
                 </div>
               </Link>
             );
@@ -294,7 +305,7 @@ export default function Home() {
               Ready to start?
             </p>
             <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-stone-50 leading-tight">
-              Learn ML the way it
+              Learn AI/ML the way it
               <br />
               was meant to be learned.
             </h2>
