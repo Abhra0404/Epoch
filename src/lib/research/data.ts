@@ -17,7 +17,6 @@ export interface ResearchArea {
   name: string;
   slug: string;
   description: string;
-  paperCount: number;
 }
 
 export interface TimelineMilestone {
@@ -27,29 +26,24 @@ export interface TimelineMilestone {
   description: string;
 }
 
-export interface Reproduction {
-  paperTitle: string;
+export interface ReproductionIdea {
   paperSlug: string;
-  area: string;
-  difficulty: "Beginner" | "Intermediate" | "Advanced";
-  progress: number;
-  dataset: string;
-  status: "Available" | "In Progress" | "Coming Soon";
+  suggestedDataset: string;
 }
 
 // ── Research Areas ────────────────────────────────────
 
 export const researchAreas: ResearchArea[] = [
-  { name: "Machine Learning", slug: "machine-learning", description: "Classical ML algorithms, statistical learning, and foundational methods", paperCount: 3 },
-  { name: "Deep Learning", slug: "deep-learning", description: "Neural network architectures, training methods, and optimization", paperCount: 3 },
-  { name: "NLP", slug: "nlp", description: "Natural language processing, text understanding, and generation", paperCount: 3 },
-  { name: "Computer Vision", slug: "computer-vision", description: "Image recognition, object detection, and visual understanding", paperCount: 3 },
-  { name: "Generative AI", slug: "generative-ai", description: "Text generation, image synthesis, and creative AI systems", paperCount: 3 },
-  { name: "LLMs", slug: "llms", description: "Large language models, scaling, and reasoning capabilities", paperCount: 3 },
-  { name: "Multimodal AI", slug: "multimodal", description: "Models that process text, images, audio, and video together", paperCount: 3 },
-  { name: "Reinforcement Learning", slug: "reinforcement-learning", description: "Agents, reward systems, and decision-making under uncertainty", paperCount: 3 },
-  { name: "AI Agents", slug: "ai-agents", description: "Autonomous agents, tool use, and multi-agent systems", paperCount: 3 },
-  { name: "AI Safety", slug: "ai-safety", description: "Alignment, robustness, interpretability, and responsible AI", paperCount: 3 },
+  { name: "Machine Learning", slug: "machine-learning", description: "Classical ML algorithms, statistical learning, and foundational methods" },
+  { name: "Deep Learning", slug: "deep-learning", description: "Neural network architectures, training methods, and optimization" },
+  { name: "NLP", slug: "nlp", description: "Natural language processing, text understanding, and generation" },
+  { name: "Computer Vision", slug: "computer-vision", description: "Image recognition, object detection, and visual understanding" },
+  { name: "Generative AI", slug: "generative-ai", description: "Text generation, image synthesis, and creative AI systems" },
+  { name: "LLMs", slug: "llms", description: "Large language models, scaling, and reasoning capabilities" },
+  { name: "Multimodal AI", slug: "multimodal", description: "Models that process text, images, audio, and video together" },
+  { name: "Reinforcement Learning", slug: "reinforcement-learning", description: "Agents, reward systems, and decision-making under uncertainty" },
+  { name: "AI Agents", slug: "ai-agents", description: "Autonomous agents, tool use, and multi-agent systems" },
+  { name: "AI Safety", slug: "ai-safety", description: "Alignment, robustness, interpretability, and responsible AI" },
 ];
 
 // ── Papers ────────────────────────────────────────────
@@ -189,17 +183,17 @@ export const papers: Paper[] = [
 
   // ── Computer Vision ───────────────────────────────
   {
-    slug: "alexnet-deep-learning-computer-vision",
-    pdfUrl: "https://arxiv.org/pdf/1207.0580",
-    title: "ImageNet Classification with Deep Convolutional Neural Networks",
-    authors: "Krizhevsky et al.",
-    year: 2012,
-    conference: "NeurIPS",
+    slug: "unet-convolutional-networks-biomedical-image-segmentation",
+    pdfUrl: "https://arxiv.org/pdf/1505.04597",
+    title: "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+    authors: "Ronneberger, Fischer & Brox",
+    year: 2015,
+    conference: "MICCAI",
     area: "Computer Vision",
-    tldr: "AlexNet won ImageNet 2012 by a large margin, kickstarting the deep learning revolution.",
-    description: "AlexNet demonstrated the power of deep convolutional neural networks trained on GPUs with ReLU activations, dropout regularization, and data augmentation, achieving a breakthrough top-5 error rate on ImageNet.",
-    tags: ["CNNs", "ImageNet", "Object Recognition", "Computer Vision"],
-    difficulty: "Intermediate",
+    tldr: "Introduced a U-shaped encoder-decoder network with skip connections for biomedical image segmentation.",
+    description: "U-Net combines a contracting path that captures context with an expanding path that enables precise localization. Its skip connections join corresponding feature maps, and the paper showed effective training from relatively few annotated images.",
+    tags: ["U-Net", "Biomedical Imaging", "Segmentation", "CNNs"],
+    difficulty: "Advanced",
     foundational: true,
   },
   {
@@ -503,7 +497,7 @@ export const featuredPaper = papers.find(p => p.slug === "attention-is-all-you-n
 // ── Timeline Milestones ───────────────────────────────
 
 export const timelineMilestones: TimelineMilestone[] = [
-  { year: "2012", title: "AlexNet", slug: "alexnet-deep-learning-computer-vision", description: "Deep CNN wins ImageNet, kickstarting the deep learning revolution" },
+  { year: "2012", title: "AlexNet", slug: "imagenet-classification-with-deep-convolutional-networks", description: "Deep CNN wins ImageNet, kickstarting the deep learning revolution" },
   { year: "2013", title: "Word2Vec", slug: "word2vec", description: "Neural word embeddings capture semantic relationships" },
   { year: "2014", title: "GANs", slug: "generative-adversarial-nets", description: "Generative Adversarial Networks enable synthetic data generation" },
   { year: "2015", title: "ResNet", slug: "deep-residual-learning-for-image-recognition", description: "Skip connections enable training of very deep networks" },
@@ -516,33 +510,18 @@ export const timelineMilestones: TimelineMilestone[] = [
 
 // ── Reproductions ─────────────────────────────────────
 
-export const reproductions: Reproduction[] = [
+export const reproductionIdeas: ReproductionIdea[] = [
   {
-    paperTitle: "Random Forests",
     paperSlug: "random-forests",
-    area: "Machine Learning",
-    difficulty: "Beginner",
-    progress: 90,
-    dataset: "Iris / MNIST",
-    status: "Available",
+    suggestedDataset: "Iris or MNIST",
   },
   {
-    paperTitle: "Attention Is All You Need",
     paperSlug: "attention-is-all-you-need",
-    area: "NLP",
-    difficulty: "Advanced",
-    progress: 45,
-    dataset: "WMT 2014 En-De",
-    status: "In Progress",
+    suggestedDataset: "WMT 2014 English-German",
   },
   {
-    paperTitle: "Denoising Diffusion Probabilistic Models",
     paperSlug: "denoising-diffusion-probabilistic-models",
-    area: "Generative AI",
-    difficulty: "Advanced",
-    progress: 0,
-    dataset: "CIFAR-10",
-    status: "Coming Soon",
+    suggestedDataset: "CIFAR-10",
   },
 ];
 

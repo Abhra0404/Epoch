@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ChevronLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { timelineMilestones } from "@/lib/research/data";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function TimelinePage() {
   return (
@@ -22,14 +23,11 @@ export default function TimelinePage() {
           <span className="text-foreground font-semibold">Timeline</span>
         </nav>
 
-        <section className="text-center max-w-3xl mx-auto py-6">
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-            AI Research Timeline
-          </h1>
-          <p className="mt-4 text-base text-muted-foreground leading-relaxed">
-            A chronological journey through the milestones that shaped modern AI.
-          </p>
-        </section>
+        <PageHeader
+          eyebrow="Research"
+          title="AI Research Timeline"
+          description="A chronological journey through the milestones that shaped modern AI."
+        />
 
         <section className="mt-16 pb-16">
           <div className="relative">

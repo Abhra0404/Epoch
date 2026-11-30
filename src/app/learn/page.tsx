@@ -15,6 +15,7 @@ import {
   Layers
 } from "lucide-react";
 import { Metadata } from "next";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = {
   title: "Learn Hub | Epoch AI Platform",
@@ -33,7 +34,7 @@ const subjectGroups = [
         title: "Python & ML Tooling",
         description: "NumPy, Pandas, Scikit-learn, Matplotlib, Seaborn, and essential data science tooling.",
         icon: FileCode,
-        badge: "2 Modules",
+        badge: "8 Topics",
         status: "Available",
         slug: "/subjects/python-libraries",
         accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
@@ -43,7 +44,7 @@ const subjectGroups = [
         title: "Machine Learning",
         description: "Supervised & unsupervised learning algorithms, decision trees, loss functions, and optimization techniques.",
         icon: BookOpen,
-        badge: "8 Modules",
+        badge: "19 Topics",
         status: "Available",
         slug: "/subjects/machine-learning",
         accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
@@ -53,7 +54,7 @@ const subjectGroups = [
         title: "LLM Fundamentals",
         description: "Core concepts in tokenization, embeddings, transformer models, training, and inference.",
         icon: Zap,
-        badge: "0 Modules",
+        badge: "0 Topics",
         status: "Coming Soon",
         slug: "/subjects/llm-foundations",
         accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
@@ -71,7 +72,7 @@ const subjectGroups = [
         title: "Deep Learning & Neural Networks",
         description: "Multilayer Perceptrons, backpropagation dynamics, loss surfaces, activations, PyTorch, and optimization.",
         icon: Brain,
-        badge: "5 Modules",
+        badge: "8 Topics",
         status: "Available",
         slug: "/subjects/deep-learning",
         accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
@@ -81,7 +82,7 @@ const subjectGroups = [
         title: "NLP & Transformer Models",
         description: "Self-attention mechanisms, tokenization, BERT, GPT architecture, LoRA, and preference alignment.",
         icon: MessageSquareCode,
-        badge: "2 Modules",
+        badge: "7 Topics",
         status: "Available",
         slug: "/subjects/nlp",
         accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
@@ -91,7 +92,7 @@ const subjectGroups = [
         title: "Computer Vision",
         description: "Convolutional neural networks, residual connections, ViT transformers, segmentation, and diffusion.",
         icon: Eye,
-        badge: "1 Module",
+        badge: "6 Topics",
         status: "Available",
         slug: "/subjects/computer-vision",
         accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
@@ -109,7 +110,7 @@ const subjectGroups = [
         title: "Generative AI",
         description: "Intro to GenAI, RAG systems, prompt engineering, LangChain, tool calling, and multimodal generation.",
         icon: Sparkles,
-        badge: "1 Module",
+        badge: "6 Topics",
         status: "Available",
         slug: "/subjects/generative-ai",
         accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
@@ -119,7 +120,7 @@ const subjectGroups = [
         title: "Agentic AI",
         description: "LangGraph, workflow patterns, human-in-the-loop, agent orchestration, and multi-agent systems.",
         icon: Bot,
-        badge: "2 Modules",
+        badge: "8 Topics",
         status: "Available",
         slug: "/subjects/agentic-ai",
         accent: "text-gray-900 bg-gray-900/10 border-gray-900/20",
@@ -145,19 +146,11 @@ export default function LearnPage() {
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        {/* Page Header */}
-        <section className="text-center max-w-3xl mx-auto py-8">
-          {/* <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-gray-900 shadow-xs">
-            <Sparkles className="h-3.5 w-3.5" />
-            Curated Knowledge Base
-          </div> */}
-          <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-            Master AI & ML through structured subject modules.
-          </h1>
-          <p className="mt-4 text-base text-muted-foreground leading-relaxed">
-            Every module combines intuitive mathematical derivations with clean Python implementations. Select a domain below to dive into the core notes.
-          </p>
-        </section>
+        <PageHeader
+          eyebrow="Learning Hub"
+          title="Explore AI & ML topics"
+          description="Browse topic notes by subject and see which areas are available now or coming soon."
+        />
 
         {subjectGroups.map((group) => (
           <section key={group.id} className="mt-16">

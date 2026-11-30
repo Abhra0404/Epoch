@@ -81,16 +81,22 @@ print(f"Best Cross-Validation Score: {grid_search.best_score_ * 100:.1f}%")
 ```python
 from sklearn.metrics import classification_report, confusion_matrix
 
-# Print formatted classification report
-# print(classification_report(y_test, y_pred))
+y_true = [0, 1, 0, 0, 1, 1, 0, 1]
+y_pred = [0, 1, 0, 0, 0, 1, 0, 1]
+
+print("Confusion Matrix:\n", confusion_matrix(y_true, y_pred))
+print("\nClassification Report:\n", classification_report(y_true, y_pred, target_names=["Class 0", "Class 1"]))
 ```
 
 ### 2. Regression: MAE and $R^2$
 ```python
 from sklearn.metrics import mean_absolute_error, r2_score
 
-# print(f"MAE: {mean_absolute_error(y_test, y_pred):.2f}")
-# print(f"R2:  {r2_score(y_test, y_pred):.3f}")
+y_actual = [100.0, 150.0, 200.0, 250.0]
+y_predicted = [105.0, 142.0, 195.0, 260.0]
+
+print(f"MAE:      ${mean_absolute_error(y_actual, y_predicted):.2f}")
+print(f"R² Score: {r2_score(y_actual, y_predicted):.3f}")
 ```
 
 ---

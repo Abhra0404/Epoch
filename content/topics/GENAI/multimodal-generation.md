@@ -49,7 +49,12 @@ CLIP is the vision backbone behind image generators like **DALL-E** and **Stable
 ## Python Code Example: Analyzing an Image with a Multimodal LLM
 
 ```python
-# Conceptual example of passing an image to a multimodal model
+from openai import OpenAI
+
+# Initialize client
+client = OpenAI()
+
+# Passing an image URL to a multimodal model
 response = client.chat.completions.create(
     model="gpt-4o-mini",
     messages=[

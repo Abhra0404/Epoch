@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import {
@@ -17,25 +17,37 @@ import {
   papers,
   featuredPaper,
   timelineMilestones,
-  reproductions,
+  reproductionIdeas,
 } from "@/lib/research/data";
+import { PageHeader } from "@/components/ui/PageHeader";
 
-const filterTabs = ["Latest", "Recent", "Reproductions"] as const;
+const filterTabs = ["Latest", "Recent", "Reproduction ideas"] as const;
 
 export default function ResearchPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedArea, setSelectedArea] = useState<string | null>(() =>
-    typeof window === "undefined"
-      ? null
-      : new URLSearchParams(window.location.search).get("area")
-  );
+  const [selectedArea, setSelectedArea] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<(typeof filterTabs)[number]>("Latest");
+
+  useEffect(() => {
+    const syncSelectedArea = () => {
+      setSelectedArea(new URLSearchParams(window.location.search).get("area"));
+    };
+
+    syncSelectedArea();
+    window.addEventListener("popstate", syncSelectedArea);
+    return () => window.removeEventListener("popstate", syncSelectedArea);
+  }, []);
+
+  const selectedAreaName = selectedArea
+    ? researchAreas.find((area) => area.slug === selectedArea)?.name ??
+      selectedArea.replace(/-/g, " ")
+    : null;
 
   const papersForFilter = papers.filter((paper) => {
     if (activeFilter === "Recent" && paper.year < 2020) return false;
     if (
-      activeFilter === "Reproductions" &&
-      !reproductions.some((reproduction) => reproduction.paperSlug === paper.slug)
+      activeFilter === "Reproduction ideas" &&
+      !reproductionIdeas.some((idea) => idea.paperSlug === paper.slug)
     ) {
       return false;
     }
@@ -44,7 +56,7 @@ export default function ResearchPage() {
 
   const filteredPapers = papersForFilter.filter(
     (p) =>
-      (!selectedArea || p.area.toLowerCase() === selectedArea.replace(/-/g, " ").toLowerCase()) &&
+      (!selectedAreaName || p.area.toLowerCase() === selectedAreaName.toLowerCase()) &&
       (p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.authors.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -53,27 +65,22 @@ export default function ResearchPage() {
 
   const latestPapers = [...papersForFilter].sort((a, b) => b.year - a.year);
   const latestPapersTitle =
-    activeFilter === "Latest" ? "Latest Research" : `${activeFilter} Papers`;
+    activeFilter === "Latest"
+      ? "Latest Research"
+      : activeFilter === "Reproduction ideas"
+      ? "Papers with reproduction ideas"
+      : `${activeFilter} Papers`;
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
-        {/* ═══════════════════════════════════════════════
-            1. HERO
-        ═══════════════════════════════════════════════ */}
-        <section className="text-center max-w-3xl mx-auto py-8">
-          <span className="inline-block rounded-full bg-foreground/5 border border-foreground/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground mb-5">
-            Research
-          </span>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
-            Explore the ideas shaping AI.
-          </h1>
-          <p className="mt-5 text-base text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-            Discover important papers, understand the concepts behind them, reproduce the results, and follow where the research leads.
-          </p>
-
+        <PageHeader
+          eyebrow="Research"
+          title="Explore the ideas shaping AI."
+          description="Discover important papers, understand their core concepts, and follow where the research leads."
+        >
           {/* Search Bar */}
           <div className="mt-8 max-w-2xl mx-auto relative">
             <input
@@ -111,7 +118,7 @@ export default function ResearchPage() {
               </button>
             ))}
           </div>
-        </section>
+        </PageHeader>
 
         {/* Search Results */}
         {(searchQuery || selectedArea) && (
@@ -119,7 +126,7 @@ export default function ResearchPage() {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-bold text-foreground">
                 {filteredPapers.length} paper{filteredPapers.length !== 1 ? "s" : ""}
-                {selectedArea ? ` in ${selectedArea.replace(/-/g, " ")}` : ` for “${searchQuery}”`}
+                {selectedAreaName ? ` in ${selectedAreaName}` : ` for “${searchQuery}”`}
               </h2>
               <button
                 onClick={() => {
@@ -176,6 +183,7 @@ export default function ResearchPage() {
                   <Link
                     key={area.slug}
                     href={`/research?area=${area.slug}`}
+                    onClick={() => setSelectedArea(area.slug)}
                     className="paper-card p-4 group hover:border-foreground/20 transition-all"
                   >
                     <p className="text-sm font-bold text-foreground group-hover:text-accent transition-colors">
@@ -185,7 +193,7 @@ export default function ResearchPage() {
                       {area.description}
                     </p>
                     <p className="mt-2 text-[10px] font-mono text-muted-foreground">
-                      {area.paperCount} papers
+                      {papers.filter((paper) => paper.area === area.name).length} papers
                     </p>
                   </Link>
                 ))}

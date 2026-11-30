@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { FileText, ChevronRight, Search, X, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { articleCategories, totalArticleCount } from "@/lib/resources/articles";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function ArticlesPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -35,6 +36,12 @@ export default function ArticlesPage() {
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground">Articles & Docs</span>
         </nav>
+
+        <PageHeader
+          eyebrow="Resources"
+          title="Articles & Documentation"
+          description="Browse references, tutorials, and documentation for AI and machine learning."
+        />
 
         {/* Search */}
         <div className="relative max-w-md mb-10">

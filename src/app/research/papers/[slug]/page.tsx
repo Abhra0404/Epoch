@@ -26,7 +26,7 @@ export default function PaperDetailPage() {
       <div className="min-h-screen bg-background text-foreground font-sans">
         <Navbar />
         <main className="mx-auto max-w-4xl px-4 pt-20 sm:px-6 lg:px-8 text-center">
-          <h1 className="font-display text-3xl font-bold">Paper not found</h1>
+          <h1 className="font-display text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">Paper not found</h1>
           <Link href="/research" className="mt-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
             <ChevronLeft className="h-4 w-4" /> Back to Research
           </Link>
@@ -72,7 +72,7 @@ export default function PaperDetailPage() {
             )}
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+          <h1 className="font-display text-4xl font-bold tracking-tight leading-[1.1] sm:text-5xl">
             {paper.title}
           </h1>
 

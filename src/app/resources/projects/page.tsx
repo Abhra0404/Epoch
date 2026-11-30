@@ -8,6 +8,7 @@ import {
   ChevronLeft
 } from "lucide-react";
 import Link from "next/link";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function ProjectsPage() {
   return (
@@ -24,20 +25,11 @@ export default function ProjectsPage() {
           <span className="text-foreground font-semibold">Project Ideas</span>
         </nav>
 
-        {/* Header */}
-        <section className="text-center max-w-3xl mx-auto py-6">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-foreground/5 border border-foreground/10">
-              <Lightbulb className="h-6 w-6 text-foreground" />
-            </div>
-          </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-            Project Ideas
-          </h1>
-          <p className="mt-4 text-base text-muted-foreground leading-relaxed">
-            Hands-on projects to practice and apply what you've learned.
-          </p>
-        </section>
+        <PageHeader
+          eyebrow="Resources"
+          title="Project Ideas"
+          description="Hands-on projects to practice and apply what you've learned."
+        />
 
         {/* Empty State */}
         <section className="mt-16 flex flex-col items-center justify-center py-20">

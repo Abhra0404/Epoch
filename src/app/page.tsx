@@ -13,58 +13,60 @@ import {
   Route,
   Sigma,
   FileText,
-  Users,
-  Star,
-  ChevronRight,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroVisual } from "@/components/ui/hero-visual";
 import { Metadata } from "next";
+import { getAllTopicSlugs } from "@/lib/topics";
+import { roadmaps } from "@/lib/roadmaps/data";
+import { experiments } from "@/lib/playground/data";
+import { papers } from "@/lib/research/data";
+
+const topicCount = getAllTopicSlugs().length;
 
 export const metadata: Metadata = {
-  title: "Epoch — AI & ML Learning Platform",
-  description:
-    "The structured path through Machine Learning, Deep Learning, Mathematics, and MLOps. Math-aware notes, visual roadmaps, interactive playgrounds, and landmark research explained.",
+  title: "epoch — AI & ML Learning Platform",
+  description: `Explore ${topicCount} AI/ML topic notes, learning roadmaps, interactive experiments, curated resources, and research paper summaries.`,
 };
 
 const platformFeatures = [
   {
     label: "Learn",
     title: "Structured subject modules",
-    desc: "Six domain areas — ML, Deep Learning, Math, MLOps, NLP, and Vision — with difficulty-graded topic libraries.",
+    desc: "Explore topic notes across machine learning, deep learning, Python, NLP, computer vision, generative AI, and agentic systems.",
     icon: BookOpen,
     href: "/learn",
     color: "text-stone-900 dark:text-stone-100",
   },
   {
     label: "Roadmaps",
-    title: "Sequential career paths",
-    desc: "DAG-based skill flows from first principles to production. Toggle milestones as you go.",
+    title: "Learning roadmaps",
+    desc: "Branching skill paths from fundamentals to applied topics, with notes linked where available.",
     icon: Compass,
     href: "/roadmaps",
     color: "text-stone-900 dark:text-stone-100",
   },
   {
     label: "Playground",
-    title: "Interactive ML simulators",
-    desc: "Tune learning rates, regularization strength, and class distributions live in the browser.",
+    title: "Interactive experiments",
+    desc: "Adjust model and optimizer settings in browser-based experiments to explore their effects.",
     icon: Play,
     href: "/playground",
     color: "text-stone-900 dark:text-stone-100",
   },
   {
     label: "Resources",
-    title: "Vetted external index",
-    desc: "Bishop, Goodfellow, Stanford CS229, fast.ai, PyTorch and more — rated, tagged, and bookmarkable.",
+    title: "Curated learning resources",
+    desc: "Browse books, courses, documentation, articles, and learning channels from external providers.",
     icon: Library,
     href: "/resources",
     color: "text-stone-900 dark:text-stone-100",
   },
   {
     label: "Research",
-    title: "Seminal papers decoded",
-    desc: "Transformers, ResNet, Adam, LoRA. Plain-English intuition + KaTeX equations + minimal PyTorch.",
+    title: "Research papers",
+    desc: `${papers.length} papers with paper-specific summaries, concepts, and direct PDF links.`,
     icon: FileCode2,
     href: "/research",
     color: "text-stone-900 dark:text-stone-100",
@@ -75,50 +77,30 @@ const methodCards = [
   {
     title: "Prerequisites first",
     description:
-      "Every note opens with the concepts you need to know, eliminating dead ends before they happen.",
+      "Notes list prerequisite topics and learning outcomes so you can check your background before diving in.",
     icon: Route,
   },
   {
     title: "Math with worked examples",
     description:
-      "Definitions, notation, and hand-solvable calculations are kept side-by-side so formulas stay grounded.",
+      "Where a topic uses equations, notation and worked examples help connect formulas to their meaning.",
     icon: Sigma,
   },
   {
     title: "Reader-ready structure",
     description:
-      "Topics split into searchable sections: outcomes, prerequisites, derivations, examples, and code notes.",
+      "Structured headings make outcomes, prerequisites, explanations, examples, and code easier to scan.",
     icon: FileText,
   },
 ];
 
 const stats = [
-  { value: "19+", label: "Topics in library" },
-  { value: "4", label: "Career roadmaps" },
-  { value: "3", label: "Interactive simulators" },
-  { value: "5+", label: "Papers explained" },
+  { value: topicCount, label: "Topic notes" },
+  { value: roadmaps.length, label: "Learning roadmaps" },
+  { value: experiments.length, label: "Interactive experiments" },
+  { value: papers.length, label: "Research papers" },
 ];
 
-const testimonials = [
-  {
-    quote:
-      "Finally a resource that shows you the gradient derivation and the NumPy code on the same page. I stopped tab-hopping.",
-    name: "Priya S.",
-    role: "ML Engineer @ Startup",
-  },
-  {
-    quote:
-      "The roadmaps are opinionated in the best way. They told me exactly what to learn next when I had no idea.",
-    name: "Luca M.",
-    role: "PhD Student, Applied Math",
-  },
-  {
-    quote:
-      "Gradient descent playground is insane — you really feel the difference between 0.01 and 0.9 learning rate.",
-    name: "Aisha K.",
-    role: "Data Scientist",
-  },
-];
 
 export default function Home() {
   return (
@@ -147,9 +129,8 @@ export default function Home() {
 
             {/* Sub-copy */}
             <p className="mt-6 max-w-xl text-base sm:text-[1.0625rem] leading-relaxed text-muted-foreground">
-              Epoch connects mathematical derivations to working code, wraps them
-              in opinionated career roadmaps, and gives you interactive
-              playgrounds to build real intuition — not just familiarity.
+              Explore structured AI/ML topic notes, suggested learning roadmaps,
+              and interactive experiments that connect concepts with practice.
             </p>
 
             {/* CTAs */}
@@ -267,12 +248,12 @@ export default function Home() {
                   not skimming.
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                  Machine learning tutorials often throw equations at you without
-                  context, or code without theory. Epoch forces both to live
-                  together — every topic follows the same principled structure.
+                  Notes combine prerequisites, learning outcomes, explanations,
+                  and examples. Mathematical detail and code appear where they
+                  help explain the topic, rather than being forced into every lesson.
                 </p>
                 <Link
-                  href="/subjects/machine-learning"
+                  href="/subjects/machine-learning/simple-linear-regression"
                   className="mt-8 inline-flex items-center gap-2 rounded-full bg-stone-800 px-6 py-3 text-xs font-bold text-stone-50 hover:opacity-80 transition-opacity dark:bg-stone-200 dark:text-stone-900"
                 >
                   Read a sample note

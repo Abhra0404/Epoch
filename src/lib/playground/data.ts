@@ -71,8 +71,8 @@ export const experiments: PlaygroundExperiment[] = [
       "K-Means partitions data into k clusters by iteratively assigning points to the nearest centroid and recomputing centroids. Change k, add noise points, or rearrange the dataset to see how the algorithm responds — and why k matters.",
     featured: false,
     tags: ["Unsupervised Learning", "Clustering", "Centroids"],
-    learnHref: "/subjects/machine-learning/decision-tree-fundamentals",
-    learnLabel: "Clustering Notes",
+    learnHref: "/subjects/machine-learning",
+    learnLabel: "Machine Learning Notes",
   },
   {
     slug: "neural-network",
@@ -116,7 +116,7 @@ export const experiments: PlaygroundExperiment[] = [
       "Place data points in 2D and watch a classifier draw its decision boundary. Switch between logistic regression, a linear SVM, and a k-NN classifier to see how model choice changes the shape of the boundary — and where each model struggles.",
     featured: false,
     tags: ["Classification", "SVM", "Logistic Regression"],
-    learnHref: "/subjects/machine-learning/simple-linear-regression",
+    learnHref: "/subjects/machine-learning/classification-fundamentals",
     learnLabel: "Classification Notes",
   },
   {
@@ -161,8 +161,8 @@ export const experiments: PlaygroundExperiment[] = [
       "Generative Adversarial Networks train two networks against each other: a generator that creates fake samples and a discriminator that tries to tell real from fake. Adjust the learning rates for each side and observe the training dynamics — including common failure modes like mode collapse.",
     featured: false,
     tags: ["GANs", "Adversarial Training", "Mode Collapse"],
-    learnHref: "/subjects/deep-learning/optimization-techniques",
-    learnLabel: "Optimization Techniques Notes",
+    learnHref: "/research/papers/generative-adversarial-nets",
+    learnLabel: "GAN Paper",
   },
   {
     slug: "word-embeddings",

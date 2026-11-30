@@ -69,8 +69,11 @@ LLMs are **language predictors**, not search engines or truth databases.
 ## Quick Python Example: Calling an LLM API
 
 ```python
-# Conceptual example of calling a modern LLM API
 import os
+from openai import OpenAI
+
+# Initialize client (uses OPENAI_API_KEY from environment)
+client = OpenAI()
 
 # Set temperature = 0.2 for precise, factual answers
 response = client.chat.completions.create(

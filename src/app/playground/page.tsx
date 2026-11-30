@@ -25,6 +25,7 @@ import {
   getFeaturedExperiment,
   type Category,
 } from "@/lib/playground/data";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const categoryIcons: Record<Category, React.ElementType> = {
   "Machine Learning": BarChart3,
@@ -56,21 +57,11 @@ export default function PlaygroundPage() {
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
-        {/* ═══════════════════════════════════════════════
-            HERO
-        ═══════════════════════════════════════════════ */}
-        <section className="text-center max-w-3xl mx-auto py-8">
-          <span className="inline-block rounded-full bg-foreground/5 border border-foreground/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground mb-5">
-            Interactive Lab
-          </span>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
-            Build intuition by doing.
-          </h1>
-          <p className="mt-5 text-base text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-            Tune parameters, watch algorithms respond in real time, and connect
-            every experiment back to the theory behind it.
-          </p>
-        </section>
+        <PageHeader
+          eyebrow="Interactive Lab"
+          title="Build intuition by doing."
+          description="Tune parameters, watch algorithms respond in real time, and connect each experiment to the theory behind it."
+        />
 
         {/* ═══════════════════════════════════════════════
             CATEGORY FILTERS

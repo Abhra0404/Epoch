@@ -170,7 +170,7 @@ function RoadmapCanvas({ slug }: { slug: string }) {
         <Navbar />
         <main className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
           <div className="text-center py-20">
-            <h1 className="font-display text-3xl font-bold">Roadmap not found</h1>
+            <h1 className="font-display text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">Roadmap not found</h1>
             <Link href="/roadmaps" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-accent hover:underline">
               <ArrowLeft className="h-4 w-4" /> All Roadmaps
             </Link>
@@ -196,9 +196,9 @@ function RoadmapCanvas({ slug }: { slug: string }) {
             <span className="text-foreground font-semibold">{roadmap.title}</span>
           </nav>
           <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
-            <span>{roadmap.nodes.length} topics</span>
+            <span>{roadmap.nodes.length} steps</span>
             <span>·</span>
-            <span>{roadmap.duration}</span>
+            <span>Suggested pace: {roadmap.duration}</span>
           </div>
         </div>
       </div>

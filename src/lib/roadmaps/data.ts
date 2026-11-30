@@ -24,7 +24,6 @@ export interface Roadmap {
   title: string;
   description: string;
   level: "Beginner" | "Intermediate" | "Advanced";
-  topicCount: number;
   duration: string;
   nodes: RoadmapNode[];
   edges: RoadmapEdge[];
@@ -34,15 +33,14 @@ export const roadmaps: Roadmap[] = [
   {
     slug: "ml-engineer",
     title: "ML Engineer",
-    description: "Master supervised learning, loss optimization, regularization, and model evaluation from mathematical roots to production code.",
+    description: "Build core machine learning skills, from regression and classification to model evaluation and production workflows.",
     level: "Intermediate",
-    topicCount: 15,
     duration: "8 weeks",
     nodes: [
       { id: "python", label: "Python Fundamentals", difficulty: "Beginner", duration: "1 week", status: "start", description: "Core Python, NumPy, Pandas basics" },
-      { id: "math", label: "Math for ML", difficulty: "Beginner", duration: "2 weeks", status: "required", slug: "linear-algebra", subject: "mathematics", description: "Linear algebra, calculus, probability" },
-      { id: "stats", label: "Statistics", difficulty: "Beginner", duration: "1 week", status: "required", slug: "probability-distributions", subject: "mathematics", description: "Distributions, hypothesis testing, MLE" },
-      { id: "linear-algebra", label: "Linear Algebra", difficulty: "Beginner", duration: "1 week", status: "required", slug: "linear-algebra", subject: "mathematics", description: "Vectors, matrices, eigenvalues, SVD" },
+      { id: "math", label: "Math for ML (coming soon)", difficulty: "Beginner", duration: "2 weeks", status: "required", slug: "linear-algebra", subject: "mathematics", description: "Linear algebra, calculus, probability" },
+      { id: "stats", label: "Statistics (coming soon)", difficulty: "Beginner", duration: "1 week", status: "required", slug: "probability-distributions", subject: "mathematics", description: "Distributions, hypothesis testing, MLE" },
+      { id: "linear-algebra", label: "Linear Algebra (coming soon)", difficulty: "Beginner", duration: "1 week", status: "required", slug: "linear-algebra", subject: "mathematics", description: "Vectors, matrices, eigenvalues, SVD" },
       { id: "ml-fundamentals", label: "ML Fundamentals", difficulty: "Intermediate", duration: "1 week", status: "required", description: "Bias-variance, overfitting, cross-validation" },
       { id: "regression", label: "Regression", difficulty: "Beginner", slug: "simple-linear-regression", subject: "machine-learning", duration: "1 week", status: "required", description: "Linear, multiple, polynomial regression" },
       { id: "classification", label: "Classification", difficulty: "Intermediate", slug: "classification-fundamentals", subject: "machine-learning", duration: "1 week", status: "required", description: "Logistic regression, SVM, k-NN" },
@@ -51,8 +49,8 @@ export const roadmaps: Roadmap[] = [
       { id: "feature-eng", label: "Feature Engineering", difficulty: "Intermediate", duration: "1 week", status: "required", description: "Scaling, encoding, feature selection" },
       { id: "model-eval", label: "Model Evaluation", difficulty: "Intermediate", slug: "regression-evaluation", subject: "machine-learning", duration: "1 week", status: "required", description: "Metrics, confusion matrix, ROC-AUC" },
       { id: "dl-basics", label: "Deep Learning Basics", difficulty: "Intermediate", slug: "neural-network-fundamentals", subject: "deep-learning", duration: "2 weeks", status: "recommended", description: "Neural networks, backpropagation, PyTorch" },
-      { id: "mlops", label: "MLOps Basics", difficulty: "Intermediate", slug: "experiment-tracking", subject: "mlops", duration: "1 week", status: "recommended", description: "Model serving, monitoring, CI/CD" },
-      { id: "capstone", label: "Capstone Project", difficulty: "Advanced", duration: "2 weeks", status: "milestone", description: "End-to-end ML pipeline with real data" },
+      { id: "mlops", label: "MLOps Basics (coming soon)", difficulty: "Intermediate", slug: "experiment-tracking", subject: "mlops", duration: "1 week", status: "recommended", description: "Model serving, monitoring, CI/CD" },
+      { id: "capstone", label: "Capstone Project", difficulty: "Advanced", duration: "2 weeks", status: "milestone", description: "Build an end-to-end ML pipeline using a dataset of your choice" },
     ],
     edges: [
       { id: "e1", source: "python", target: "math", type: "required" },
@@ -81,12 +79,11 @@ export const roadmaps: Roadmap[] = [
     title: "Deep Learning Engineer",
     description: "Build deep neural networks, CNNs, RNNs, and transformer architectures from scratch to production.",
     level: "Advanced",
-    topicCount: 14,
     duration: "10 weeks",
     nodes: [
       { id: "python-dl", label: "Python & NumPy", difficulty: "Beginner", duration: "1 week", status: "start", description: "Python proficiency and NumPy array operations" },
       { id: "math-dl", label: "Math Foundations", difficulty: "Beginner", duration: "2 weeks", status: "required", description: "Linear algebra, calculus, probability" },
-      { id: "nn-fundamentals", label: "Neural Network Fundamentals", difficulty: "Intermediate", slug: "loss-function-and-gradient-descent", duration: "2 weeks", status: "required", description: "Forward pass, backpropagation, loss functions" },
+      { id: "nn-fundamentals", label: "Neural Network Fundamentals", difficulty: "Intermediate", slug: "neural-network-fundamentals", subject: "deep-learning", duration: "2 weeks", status: "required", description: "Forward pass, backpropagation, loss functions" },
       { id: "optimization", label: "Optimization", difficulty: "Intermediate", duration: "1 week", status: "required", description: "SGD, Adam, learning rate schedules" },
       { id: "cnn", label: "CNNs", difficulty: "Intermediate", duration: "2 weeks", status: "required", description: "Convolutional networks, transfer learning" },
       { id: "rnn", label: "RNNs & LSTMs", difficulty: "Intermediate", duration: "1 week", status: "recommended", description: "Recurrent networks, sequence modeling" },
@@ -118,7 +115,6 @@ export const roadmaps: Roadmap[] = [
     title: "LLM Engineer",
     description: "Master large language models — from transformer internals to fine-tuning, RAG, and building AI agents.",
     level: "Advanced",
-    topicCount: 16,
     duration: "12 weeks",
     nodes: [
       { id: "python-llm", label: "Python & PyTorch", difficulty: "Beginner", duration: "1 week", status: "start", description: "Python, PyTorch tensors, autograd" },
@@ -126,7 +122,7 @@ export const roadmaps: Roadmap[] = [
       { id: "attention-llm", label: "Self-Attention", difficulty: "Intermediate", duration: "1 week", status: "required", description: "Scaled dot-product attention, masking" },
       { id: "transformer-llm", label: "Transformers", difficulty: "Advanced", duration: "2 weeks", status: "required", description: "Encoder, decoder, positional encoding" },
       { id: "pretraining", label: "Pre-training", difficulty: "Advanced", duration: "2 weeks", status: "required", description: "Language modeling, next-token prediction" },
-      { id: "tokenization", label: "Tokenization", difficulty: "Intermediate", duration: "1 week", status: "required", slug: "tokenization", description: "BPE, WordPiece, SentencePiece" },
+      { id: "tokenization", label: "Tokenization", difficulty: "Intermediate", duration: "1 week", status: "required", slug: "tokenization-methods", subject: "nlp", description: "BPE, WordPiece, SentencePiece" },
       { id: "fine-tuning", label: "Fine-tuning", difficulty: "Advanced", duration: "2 weeks", status: "required", description: "SFT, LoRA, QLoRA, DPO" },
       { id: "rag", label: "RAG", difficulty: "Advanced", duration: "1 week", status: "required", description: "Retrieval-augmented generation, vector stores" },
       { id: "eval", label: "LLM Evaluation", difficulty: "Intermediate", duration: "1 week", status: "recommended", description: "BLEU, ROUGE, human eval, benchmarks" },
@@ -159,7 +155,6 @@ export const roadmaps: Roadmap[] = [
     title: "AI Researcher",
     description: "From mathematical foundations to reproducing papers and conducting original research in AI/ML.",
     level: "Advanced",
-    topicCount: 14,
     duration: "14 weeks",
     nodes: [
       { id: "math-r", label: "Advanced Mathematics", difficulty: "Beginner", duration: "3 weeks", status: "start", description: "Linear algebra, real analysis, probability theory" },
@@ -195,7 +190,6 @@ export const roadmaps: Roadmap[] = [
     title: "Computer Vision Engineer",
     description: "Master image classification, object detection, segmentation, and multimodal AI systems.",
     level: "Advanced",
-    topicCount: 14,
     duration: "10 weeks",
     nodes: [
       { id: "python-cv", label: "Python & OpenCV", difficulty: "Beginner", duration: "1 week", status: "start", description: "Image processing basics, OpenCV operations" },
@@ -232,7 +226,6 @@ export const roadmaps: Roadmap[] = [
     title: "MLOps Engineer",
     description: "Bridge the gap between model prototyping and production — CI/CD, monitoring, feature stores, and deployment.",
     level: "Intermediate",
-    topicCount: 13,
     duration: "8 weeks",
     nodes: [
       { id: "python-mlops", label: "Python & CLI", difficulty: "Beginner", duration: "1 week", status: "start", description: "Python scripting, shell, git basics" },
@@ -241,7 +234,7 @@ export const roadmaps: Roadmap[] = [
       { id: "feature-stores", label: "Feature Stores", difficulty: "Intermediate", duration: "1 week", status: "required", description: "Feature engineering, versioning, serving" },
       { id: "experiment-tracking", label: "Experiment Tracking", difficulty: "Intermediate", duration: "1 week", status: "required", description: "MLflow, W&B, hyperparameter management" },
       { id: "model-registry", label: "Model Registry", difficulty: "Intermediate", duration: "1 week", status: "required", description: "Model versioning, staging, approval workflows" },
-      { id: "containerization", label: "Docker & Containers", difficulty: "Intermediate", duration: "1 week", status: "required", slug: "containerization", description: "Docker, Kubernetes basics, container orchestration" },
+      { id: "containerization", label: "Docker & Containers (coming soon)", difficulty: "Intermediate", duration: "1 week", status: "required", slug: "containerization", subject: "mlops", description: "Docker, Kubernetes basics, container orchestration" },
       { id: "serving", label: "Model Serving", difficulty: "Intermediate", duration: "1 week", status: "required", description: "FastAPI, BentoML, real-time vs batch serving" },
       { id: "monitoring", label: "Monitoring & Drift", difficulty: "Intermediate", duration: "1 week", status: "required", description: "Data drift, model performance monitoring, alerts" },
       { id: "cicd", label: "CI/CD for ML", difficulty: "Intermediate", duration: "1 week", status: "recommended", description: "GitHub Actions, automated testing, deployment" },
@@ -269,7 +262,6 @@ export const roadmaps: Roadmap[] = [
     title: "Forward Deployed Engineer (FDE)",
     description: "Translate customer problems into production-ready software through discovery, rapid prototyping, integrations, and reliable deployment.",
     level: "Intermediate",
-    topicCount: 12,
     duration: "12 weeks",
     nodes: [
       { id: "fde-software", label: "Software Engineering Foundations", difficulty: "Beginner", duration: "2 weeks", status: "start", description: "Python or TypeScript, Git, testing, debugging, and command-line workflows" },
@@ -307,7 +299,6 @@ export const roadmaps: Roadmap[] = [
     title: "AI Agent Engineer",
     description: "Build autonomous AI agents that can reason, plan, use tools, and interact with the real world.",
     level: "Advanced",
-    topicCount: 12,
     duration: "10 weeks",
     nodes: [
       { id: "python-ag", label: "Python & APIs", difficulty: "Beginner", duration: "1 week", status: "start", description: "Python, HTTP, async programming" },
@@ -341,7 +332,6 @@ export const roadmaps: Roadmap[] = [
     title: "Generative AI Engineer",
     description: "Build with diffusion models, GANs, VAEs, and modern generative systems for images, text, and beyond.",
     level: "Advanced",
-    topicCount: 12,
     duration: "10 weeks",
     nodes: [
       { id: "python-gen", label: "Python & PyTorch", difficulty: "Beginner", duration: "1 week", status: "start", description: "PyTorch, tensor operations, autograd" },

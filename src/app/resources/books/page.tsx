@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { booksBySubcategory } from "@/lib/resources/books";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export default function BooksPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -49,6 +50,12 @@ export default function BooksPage() {
           <ChevronLeft className="h-3 w-3 rotate-180" />
           <span className="text-foreground font-semibold">Books</span>
         </nav>
+
+        <PageHeader
+          eyebrow="Resources"
+          title="Books"
+          description="Browse books by topic, or search by title, author, and category."
+        />
 
         {/* Search */}
         <section className="mt-2 max-w-xl mx-auto">

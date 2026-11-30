@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, BookOpen, Clock, AlertCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, BookOpen, AlertCircle } from "lucide-react";
 
 interface Topic {
   slug: string;
@@ -35,7 +35,7 @@ export function ComingSoonView({ subjectTitle, subjectDescription, topics }: Com
             <AlertCircle className="h-4 w-4" />
             Under Development
           </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+          <h1 className="font-display text-4xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-5xl">
             {subjectTitle}
           </h1>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -80,30 +80,8 @@ export function ComingSoonView({ subjectTitle, subjectDescription, topics }: Com
                   {currentTopic.title}
                 </h2>
                 <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-                  This topic is currently being curated. Comprehensive notes with mathematical derivations 
-                  and Python implementations will be available soon.
+                  Notes for this topic have not been published yet.
                 </p>
-                <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="h-4 w-4" />
-                    Estimated: 12-18 mins read
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <BookOpen className="h-4 w-4" />
-                    Intermediate Level
-                  </span>
-                </div>
-              </div>
-
-              <div className="border-t border-border pt-6">
-                <h3 className="font-semibold text-foreground mb-4">What will be covered:</h3>
-                <ul className="space-y-2 text-muted-foreground text-sm">
-                  <li className="flex items-center gap-2">✓ Mathematical foundations and derivations</li>
-                  <li className="flex items-center gap-2">✓ Clean, annotated Python implementations</li>
-                  <li className="flex items-center gap-2">✓ Visual explanations and diagrams</li>
-                  <li className="flex items-center gap-2">✓ Practical examples and use cases</li>
-                  <li className="flex items-center gap-2">✓ Common pitfalls and best practices</li>
-                </ul>
               </div>
 
               <div className="flex items-center justify-between mt-8 pt-6 border-t border-border">

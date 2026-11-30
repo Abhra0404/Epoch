@@ -85,7 +85,7 @@ export const articleCategories: ArticleCategory[] = [
       },
       {
         title: "Hugging Face LLM Course",
-        url: "https://huggingface.co/learn/large-language-course",
+        url: "https://huggingface.co/learn/llm-course",
         description: "Comprehensive course on building with large language models",
       },
       {

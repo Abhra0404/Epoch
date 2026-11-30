@@ -65,6 +65,14 @@ Suppose our text has: `"low"`, `"lower"`, `"newest"`, `"widest"`.
 
 ---
 
+## Other Notable Subword Tokenizers
+
+While BPE is used by GPT and LLaMA, two other algorithms are widely used:
+- **WordPiece (Used by BERT):** Similar to BPE, but instead of picking the most frequent pair, it picks the pair that maximizes the likelihood of the training data (favors pairs that give the most statistical information).
+- **SentencePiece (Used by T5 and LLaMA):** Treats the input as a raw byte stream including spaces (often marked with an underscore `_`). It does not require language-specific pre-splitting rules, making it ideal for languages without spaces (like Chinese or Japanese).
+
+---
+
 ## Trying Tokenizers in Python (Hugging Face)
 
 ```python

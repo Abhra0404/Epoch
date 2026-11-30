@@ -12,24 +12,11 @@ export interface Project {
   techStack: string[];
   datasets: { name: string; source: string }[];
   buildPlan: { step: string; description: string }[];
-  evaluation: { metric: string; target: string }[];
+  evaluation: { metric: string }[];
   extensions: string[];
   relatedTopics: { name: string; href: string }[];
   resources: { title: string; type: string; url: string }[];
 }
-
-export const domains = [
-  "Machine Learning",
-  "Deep Learning",
-  "NLP",
-  "Computer Vision",
-  "Generative AI",
-  "LLMs",
-  "Agentic AI",
-  "MLOps",
-  "Reinforcement Learning",
-  "Multimodal AI",
-];
 
 export const difficulties: Difficulty[] = ["Beginner", "Intermediate", "Advanced", "Research"];
 
@@ -63,9 +50,9 @@ export const projects: Project[] = [
       { step: "6. Visualization", description: "Plot residuals, feature importance, and predicted vs actual values to understand model behavior." },
     ],
     evaluation: [
-      { metric: "RMSE", target: "< 30,000" },
-      { metric: "R² Score", target: "> 0.85" },
-      { metric: "MAE", target: "< 20,000" },
+      { metric: "RMSE" },
+      { metric: "R² Score" },
+      { metric: "MAE" },
     ],
     extensions: [
       "Add geospatial features using latitude/longitude",
@@ -80,7 +67,7 @@ export const projects: Project[] = [
     ],
     resources: [
       { title: "Scikit-learn Regression Guide", type: "Documentation", url: "https://scikit-learn.org/stable/supervised_learning.html" },
-      { title: "Kaggle House Prices Competition", type: "Dataset", url: "https://www.kaggle.com/c/house-prices-advanced-regression-techniques" },
+      { title: "Kaggle House Prices Competition", type: "Dataset", url: "https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques" },
     ],
   },
   {
@@ -110,9 +97,9 @@ export const projects: Project[] = [
       { step: "6. Pipeline", description: "Create a scikit-learn pipeline that chains preprocessing and classification." },
     ],
     evaluation: [
-      { metric: "F1 Score", target: "> 0.95" },
-      { metric: "Precision", target: "> 0.90" },
-      { metric: "Recall", target: "> 0.95" },
+      { metric: "F1 Score" },
+      { metric: "Precision" },
+      { metric: "Recall" },
     ],
     extensions: [
       "Add n-gram features for better context",
@@ -137,7 +124,7 @@ export const projects: Project[] = [
     domains: ["Machine Learning"],
     skills: ["Classification", "EDA", "Feature Engineering"],
     type: "Classification",
-    overview: "Predict which customers are likely to churn (cancel a subscription) based on their behavior and usage patterns. This project teaches exploratory data analysis, feature engineering for tabular data, and business-oriented ML.",
+    overview: "Predict which customers are likely to churn (cancel a subscription) based on their behavior and usage patterns. The commonly used Telco Customer Churn dataset represents a fictional telecom company, so treat it as practice data rather than real customer records. This project teaches exploratory data analysis, feature engineering for tabular data, and business-oriented ML.",
     prerequisites: [
       "Classification Fundamentals",
       "Loss Function & Gradient Descent",
@@ -157,9 +144,9 @@ export const projects: Project[] = [
       { step: "6. Interpret Results", description: "Extract feature importances and SHAP values to understand what drives churn." },
     ],
     evaluation: [
-      { metric: "ROC-AUC", target: "> 0.85" },
-      { metric: "Recall", target: "> 0.80" },
-      { metric: "F1 Score", target: "> 0.75" },
+      { metric: "ROC-AUC" },
+      { metric: "Recall" },
+      { metric: "F1 Score" },
     ],
     extensions: [
       "Build a churn risk dashboard",
@@ -173,7 +160,7 @@ export const projects: Project[] = [
       { name: "Random Forest", href: "/subjects/machine-learning/random-forest" },
     ],
     resources: [
-      { title: "Kaggle Churn Dataset", type: "Dataset", url: "https://www.kaggle.com/datasets/blastchar/telco-customer-churn" },
+      { title: "Kaggle Telco Customer Churn Dataset", type: "Dataset", url: "https://www.kaggle.com/datasets/blastchar/telco-customer-churn/home" },
       { title: "SHAP Documentation", type: "Documentation", url: "https://shap.readthedocs.io/" },
     ],
   },
@@ -206,9 +193,9 @@ export const projects: Project[] = [
       { step: "6. Pipeline", description: "Build an end-to-end pipeline with proper train/validation/test splits." },
     ],
     evaluation: [
-      { metric: "PR-AUC", target: "> 0.85" },
-      { metric: "Recall", target: "> 0.90" },
-      { metric: "Precision @ 90% Recall", target: "> 0.50" },
+      { metric: "PR-AUC" },
+      { metric: "Recall" },
+      { metric: "Precision @ 90% Recall" },
     ],
     extensions: [
       "Add real-time streaming detection with Kafka",
@@ -253,9 +240,9 @@ export const projects: Project[] = [
       { step: "6. Export & Serve", description: "Export the model to ONNX and build a simple inference API." },
     ],
     evaluation: [
-      { metric: "Top-1 Accuracy", target: "> 90%" },
-      { metric: "Top-5 Accuracy", target: "> 98%" },
-      { metric: "Inference Time", target: "< 50ms" },
+      { metric: "Top-1 Accuracy" },
+      { metric: "Top-5 Accuracy" },
+      { metric: "Inference Time" },
     ],
     extensions: [
       "Try different architectures (EfficientNet, ViT)",
@@ -266,7 +253,7 @@ export const projects: Project[] = [
     relatedTopics: [
       { name: "Neural Network Fundamentals", href: "/subjects/deep-learning/neural-network-fundamentals" },
       { name: "Activation Functions", href: "/subjects/deep-learning/activation-functions" },
-      { name: "Backpropagation", href: "/subjects/deep-learning/backpropagation" },
+      { name: "Backpropagation", href: "/subjects/deep-learning/backpropagation-and-gradient-flow" },
     ],
     resources: [
       { title: "PyTorch Vision Tutorials", type: "Documentation", url: "https://pytorch.org/tutorials/" },
@@ -300,9 +287,9 @@ export const projects: Project[] = [
       { step: "6. Hybrid System", description: "Combine collaborative and content-based signals for a hybrid recommender." },
     ],
     evaluation: [
-      { metric: "RMSE", target: "< 0.90" },
-      { metric: "Precision@10", target: "> 0.15" },
-      { metric: "NDCG@10", target: "> 0.20" },
+      { metric: "RMSE" },
+      { metric: "Precision@10" },
+      { metric: "NDCG@10" },
     ],
     extensions: [
       "Add session-based recommendations with RNNs",
@@ -311,12 +298,12 @@ export const projects: Project[] = [
       "Build a real-time recommendation API",
     ],
     relatedTopics: [
-      { name: "Linear Algebra Basics", href: "/subjects/mathematics/linear-algebra" },
+      { name: "Linear Algebra Basics (coming soon)", href: "/subjects/mathematics/linear-algebra" },
       { name: "Neural Network Fundamentals", href: "/subjects/deep-learning/neural-network-fundamentals" },
     ],
     resources: [
       { title: "Surprise Library", type: "Documentation", url: "https://surpriselib.com/" },
-      { title: "Recommendation Systems Book", type: "Book", url: "https://www.oreilly.com/library/view/recommender-systems-handbook/9781489976376/" },
+      { title: "Recommender Systems Handbook", type: "Book", url: "https://link.springer.com/book/10.1007/978-1-0716-2197-4" },
     ],
   },
 
@@ -349,9 +336,9 @@ export const projects: Project[] = [
       { step: "6. Visualization", description: "Overlay predictions on input images and create animated training progress." },
     ],
     evaluation: [
-      { metric: "Dice Score", target: "> 0.85" },
-      { metric: "IoU", target: "> 0.75" },
-      { metric: "Hausdorff Distance", target: "< 5mm" },
+      { metric: "Dice Score" },
+      { metric: "IoU" },
+      { metric: "Hausdorff Distance" },
     ],
     extensions: [
       "Try nnU-Net for automatic architecture selection",
@@ -361,7 +348,7 @@ export const projects: Project[] = [
     ],
     relatedTopics: [
       { name: "Neural Network Fundamentals", href: "/subjects/deep-learning/neural-network-fundamentals" },
-      { name: "Backpropagation", href: "/subjects/deep-learning/backpropagation" },
+      { name: "Backpropagation", href: "/subjects/deep-learning/backpropagation-and-gradient-flow" },
     ],
     resources: [
       { title: "MONAI Documentation", type: "Documentation", url: "https://monai.io/" },
@@ -395,9 +382,9 @@ export const projects: Project[] = [
       { step: "6. API & UI", description: "Build a FastAPI backend and simple Streamlit UI for document upload and querying." },
     ],
     evaluation: [
-      { metric: "OCR Accuracy", target: "> 95%" },
-      { metric: "Retrieval Recall@5", target: "> 0.90" },
-      { metric: "Answer Quality (Human Eval)", target: "> 4/5" },
+      { metric: "OCR Accuracy" },
+      { metric: "Retrieval Recall@5" },
+      { metric: "Answer Quality (Human Eval)" },
     ],
     extensions: [
       "Add table extraction with TableFormer",
@@ -406,7 +393,7 @@ export const projects: Project[] = [
       "Add audit trail and versioning",
     ],
     relatedTopics: [
-      { name: "Self-Attention", href: "/subjects/nlp/self-attention" },
+      { name: "Self-Attention", href: "/subjects/nlp/self-attention-mechanism" },
       { name: "BERT Architecture", href: "/subjects/nlp/bert-architecture" },
     ],
     resources: [
@@ -441,9 +428,9 @@ export const projects: Project[] = [
       { step: "6. Containerization", description: "Dockerize all services and create a docker-compose setup for local development." },
     ],
     evaluation: [
-      { metric: "Prediction Latency (p99)", target: "< 100ms" },
-      { metric: "Throughput", target: "> 1000 req/s" },
-      { metric: "Uptime", target: "> 99.9%" },
+      { metric: "Prediction Latency (p99)" },
+      { metric: "Throughput" },
+      { metric: "Uptime" },
     ],
     extensions: [
       "Add A/B testing for model comparison",
@@ -489,9 +476,9 @@ export const projects: Project[] = [
       { step: "6. Write Report", description: "Document your reproduction: what matched, what didn't, and what you learned." },
     ],
     evaluation: [
-      { metric: "Metric Match", target: "Within 5% of reported results" },
-      { metric: "Code Quality", target: "Clean, documented, reproducible" },
-      { metric: "Report Quality", target: "Clear analysis of discrepancies" },
+      { metric: "Metric Match" },
+      { metric: "Code Quality" },
+      { metric: "Report Quality" },
     ],
     extensions: [
       "Add ablation studies not in the original paper",
@@ -501,7 +488,7 @@ export const projects: Project[] = [
     ],
     relatedTopics: [
       { name: "Neural Network Fundamentals", href: "/subjects/deep-learning/neural-network-fundamentals" },
-      { name: "Backpropagation", href: "/subjects/deep-learning/backpropagation" },
+      { name: "Backpropagation", href: "/subjects/deep-learning/backpropagation-and-gradient-flow" },
     ],
     resources: [
       { title: "Papers With Code", type: "Website", url: "https://paperswithcode.com/" },
@@ -536,9 +523,9 @@ export const projects: Project[] = [
       { step: "6. Evaluation & Analysis", description: "Visualize attention weights, evaluate on test set, and compare with the original paper." },
     ],
     evaluation: [
-      { metric: "Perplexity", target: "< 5.0" },
-      { metric: "BLEU Score", target: "> 20" },
-      { metric: "Attention Visualization", target: "Meaningful patterns" },
+      { metric: "Perplexity" },
+      { metric: "BLEU Score" },
+      { metric: "Attention Visualization" },
     ],
     extensions: [
       "Add RoPE (Rotary Position Embeddings)",
@@ -547,7 +534,7 @@ export const projects: Project[] = [
       "Add beam search decoding",
     ],
     relatedTopics: [
-      { name: "Self-Attention", href: "/subjects/nlp/self-attention" },
+      { name: "Self-Attention", href: "/subjects/nlp/self-attention-mechanism" },
       { name: "Neural Network Fundamentals", href: "/subjects/deep-learning/neural-network-fundamentals" },
     ],
     resources: [
@@ -583,9 +570,9 @@ export const projects: Project[] = [
       { step: "6. Inference Demo", description: "Build a Gradio demo that lets users upload images and ask questions." },
     ],
     evaluation: [
-      { metric: "Image-Text Retrieval (R@1)", target: "> 0.60" },
-      { metric: "Captioning CIDEr", target: "> 100" },
-      { metric: "VQA Accuracy", target: "> 65%" },
+      { metric: "Image-Text Retrieval (R@1)" },
+      { metric: "Captioning CIDEr" },
+      { metric: "VQA Accuracy" },
     ],
     extensions: [
       "Add video understanding capabilities",
@@ -594,9 +581,9 @@ export const projects: Project[] = [
       "Add audio modality for true multimodal",
     ],
     relatedTopics: [
-      { name: "Self-Attention", href: "/subjects/nlp/self-attention" },
+      { name: "Self-Attention", href: "/subjects/nlp/self-attention-mechanism" },
       { name: "Neural Network Fundamentals", href: "/subjects/deep-learning/neural-network-fundamentals" },
-      { name: "Backpropagation", href: "/subjects/deep-learning/backpropagation" },
+      { name: "Backpropagation", href: "/subjects/deep-learning/backpropagation-and-gradient-flow" },
     ],
     resources: [
       { title: "CLIP Paper", type: "Paper", url: "https://arxiv.org/abs/2103.00020" },
@@ -604,6 +591,10 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+export const domains = Array.from(
+  new Set(projects.flatMap((project) => project.domains))
+);
 
 export function getProjectBySlug(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);

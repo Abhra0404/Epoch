@@ -14,6 +14,7 @@ import {
   Layers,
 } from "lucide-react";
 import { roadmaps } from "@/lib/roadmaps/data";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const levelColors: Record<string, string> = {
   Beginner: "text-emerald-600",
@@ -39,20 +40,11 @@ export default function RoadmapsPage() {
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
-        {/* ═══════════════════════════════════════════════
-            HERO
-        ═══════════════════════════════════════════════ */}
-        <section className="text-center max-w-3xl mx-auto py-8">
-          <span className="inline-block rounded-full bg-foreground/5 border border-foreground/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground mb-5">
-            Roadmaps
-          </span>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
-            Master AI/ML with structured learning paths.
-          </h1>
-          <p className="mt-5 text-base text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-            Follow curated roadmaps from fundamentals to advanced research. Each node connects directly to Epoch notes, playground, and projects.
-          </p>
-        </section>
+        <PageHeader
+          eyebrow="Roadmaps"
+          title="Find your learning path."
+          description="Explore suggested skill sequences from fundamentals to advanced topics, with required and recommended prerequisites."
+        />
 
         {/* Search */}
         <div className="relative max-w-md mx-auto mb-10">
@@ -123,7 +115,7 @@ export default function RoadmapsPage() {
               Not sure where to start?
             </h2>
             <p className="mt-3 text-sm text-muted-foreground max-w-lg mx-auto">
-              The ML Engineer roadmap covers the fundamentals most roles require. Start there and branch out.
+              The ML Engineer roadmap starts with core machine-learning skills. Start there and branch out.
             </p>
             <div className="mt-6">
               <Link
@@ -154,7 +146,7 @@ function RoadmapCard({ roadmap }: { roadmap: typeof roadmaps[0] }) {
         </span>
         <div className="flex items-center gap-1 text-[10px] font-mono text-muted-foreground">
           <Clock className="h-3 w-3" />
-          {roadmap.duration}
+          Suggested pace: {roadmap.duration}
         </div>
       </div>
 
@@ -170,7 +162,7 @@ function RoadmapCard({ roadmap }: { roadmap: typeof roadmaps[0] }) {
         <div className="flex items-center gap-1.5">
           <Layers className="h-3 w-3 text-muted-foreground" />
           <span className="text-[10px] font-mono text-muted-foreground">
-            {roadmap.topicCount} topics
+            {roadmap.nodes.length} steps
           </span>
         </div>
         <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />

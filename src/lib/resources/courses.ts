@@ -175,12 +175,12 @@ export const courseCategories: CourseCategory[] = [
     name: "Reinforcement Learning",
     courses: [
       {
-        title: "DeepMind — Reinforcement Learning Course",
-        url: "https://www.deepmind.com/learning-resources/reinforcement-learning-course",
-        provider: "DeepMind",
+        title: "DeepMind x UCL Reinforcement Learning Course",
+        url: "https://www.youtube.com/playlist?list=PLqYmG7hTraZBKeNJ-JE_eyJHZ7XgBoAyb",
+        provider: "Google DeepMind / UCL",
         difficulty: "Advanced",
         cost: "Free",
-        duration: "6 weeks",
+        duration: "10 lessons",
       },
     ],
   },

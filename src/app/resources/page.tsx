@@ -4,7 +4,6 @@ import React from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { 
-  Library, 
   GraduationCap,
   Book,
   FileText,
@@ -15,6 +14,8 @@ import Link from "next/link";
 import { totalBookCount } from "@/lib/resources/books";
 import { totalArticleCount } from "@/lib/resources/articles";
 import { totalCourseCount } from "@/lib/resources/courses";
+import { projects } from "@/lib/projects/data";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const categories = [
   {
@@ -43,7 +44,7 @@ const categories = [
     title: "Project Ideas",
     description: "Hands-on projects to practice and apply what you've learned",
     icon: Lightbulb,
-    count: 12,
+    count: projects.length,
   },
 ];
 
@@ -53,20 +54,11 @@ export default function ResourcesPage() {
       <Navbar />
 
       <main className="mx-auto max-w-5xl px-4 pt-10 sm:px-6 lg:px-8">
-        {/* Header */}
-        <section className="text-center max-w-3xl mx-auto py-6">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-foreground/5 border border-foreground/10">
-              <Library className="h-6 w-6 text-foreground" />
-            </div>
-          </div>
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-            Resource Library
-          </h1>
-          <p className="mt-4 text-base text-muted-foreground leading-relaxed">
-            Curated resources organized by type to support your learning journey in AI and Machine Learning.
-          </p>
-        </section>
+        <PageHeader
+          eyebrow="Resources"
+          title="Resource Library"
+          description="Browse learning resources organized by type to support your AI and machine learning studies."
+        />
 
         {/* Category Cards */}
         <section className="mt-12 grid gap-5 sm:grid-cols-2 pb-16">

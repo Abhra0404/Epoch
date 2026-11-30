@@ -75,7 +75,7 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
             ))}
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]">
+          <h1 className="font-display text-4xl font-bold tracking-tight leading-[1.1] sm:text-5xl">
             {project.title}
           </h1>
 
@@ -190,7 +190,7 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
           {/* Evaluation */}
           <Section icon={Target} title="Evaluation">
             <p className="text-xs text-muted-foreground mb-4">
-              Metrics and expected results.
+              Suggested metrics and review criteria. Choose thresholds for your dataset and baseline; these are not reported results.
             </p>
             <div className="grid sm:grid-cols-3 gap-3">
               {project.evaluation.map((ev, i) => (
@@ -201,7 +201,6 @@ export default function ProjectDetailPage({ params }: { params: { slug: string }
                   <p className="text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground mb-1">
                     {ev.metric}
                   </p>
-                  <p className="text-lg font-bold text-foreground font-mono">{ev.target}</p>
                 </div>
               ))}
             </div>

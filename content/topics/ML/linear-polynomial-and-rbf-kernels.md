@@ -33,16 +33,19 @@ The **Kernel Trick** is a mathematical shortcut that achieves this high-dimensio
 ## The 3 Most Popular Kernels
 
 ### 1. Linear Kernel
-- **How it works:** Draws a simple straight line or flat plane.
+- **Formula:** $K(x, x') = x \cdot x'$
+- **How it works:** Computes standard dot product, drawing a simple straight line or flat plane.
 - **When to use:** When you already have lots of features (e.g. text classification with 10,000 words), data is usually already linearly separable.
 
 ### 2. Polynomial Kernel
+- **Formula:** $K(x, x') = (x \cdot x' + c)^d$ (where $d$ is degree and $c$ is a constant)
 - **How it works:** Considers combinations of features (e.g. $x_1^2$, $x_1 x_2$, $x_2^2$).
 - **When to use:** Good for curved or parabolic boundaries.
 
 ### 3. RBF (Radial Basis Function / Gaussian) Kernel
+- **Formula:** $K(x, x') = \exp(-\gamma ||x - x'||^2)$
 - **The King of Kernels:** The default and most powerful kernel for general non-linear problems.
-- **How it works:** Places a smooth bell curve around every support vector. Points closer to the center have higher influence.
+- **How it works:** Measures distance between points ($||x - x'||^2$) and places a smooth bell curve around every support vector. Points closer to the center have higher similarity.
 - **Key Parameter ($\gamma$, Gamma):**
   - **High $\gamma$:** Sharp, narrow bell curves. Every point has a tiny sphere of influence (leads to overfitting).
   - **Low $\gamma$:** Wide, smooth bell curves. Makes smooth, broad decision boundaries.

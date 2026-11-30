@@ -4,7 +4,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Machine Learning Notes | Epoch Platform",
-  description: "Curated, comprehensive notes with mathematical derivations and Python implementations.",
+  description: "Explore structured notes covering core machine learning methods, evaluation, and practical workflows.",
 };
 
 export default function MachineLearningSubjectPage() {

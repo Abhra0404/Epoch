@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { projects, domains, difficulties, type Difficulty } from "@/lib/projects/data";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const difficultyConfig: Record<Difficulty, { icon: React.ElementType; color: string }> = {
   Beginner: { icon: Lightbulb, color: "text-emerald-600" },
@@ -54,20 +55,11 @@ export default function ProjectsPage() {
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
-        {/* ═══════════════════════════════════════════════
-            HERO
-        ═══════════════════════════════════════════════ */}
-        <section className="text-center max-w-3xl mx-auto py-8">
-          <span className="inline-block rounded-full bg-foreground/5 border border-foreground/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground mb-5">
-            Project Ideas
-          </span>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
-            Build what you learn.
-          </h1>
-          <p className="mt-5 text-base text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-            Turn AI/ML concepts into real-world projects that strengthen your skills, portfolio, and research experience.
-          </p>
-        </section>
+        <PageHeader
+          eyebrow="Project Ideas"
+          title="Build what you learn."
+          description="Turn AI/ML concepts into projects that strengthen your skills and portfolio."
+        />
 
         {/* ═══════════════════════════════════════════════
             BROWSE PROJECTS

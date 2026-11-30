@@ -4,7 +4,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Computer Vision Notes | Epoch Platform",
-  description: "Beginner-friendly comprehensive notes on CNNs, residual connections, Vision Transformers (ViT), image segmentation, object detection, and diffusion models.",
+  description: "Explore notes on CNNs, residual connections, Vision Transformers, image segmentation, object detection, and diffusion models.",
 };
 
 export default function ComputerVisionSubjectPage() {

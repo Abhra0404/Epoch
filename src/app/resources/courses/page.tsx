@@ -3,10 +3,11 @@
 import React, { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { GraduationCap, ChevronRight, Search, X, ExternalLink, Clock, BarChart3, Play, Users } from "lucide-react";
+import { GraduationCap, ChevronRight, Search, X, ExternalLink, Clock, BarChart3, Play } from "lucide-react";
 import Link from "next/link";
 import { courseCategories, totalCourseCount, type Difficulty, type Cost } from "@/lib/resources/courses";
 import { youtubeChannels } from "@/lib/resources/youtube";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 const difficultyColors: Record<Difficulty, string> = {
   Beginner: "text-emerald-600 bg-emerald-50",
@@ -54,6 +55,12 @@ export default function CoursesPage() {
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground">Courses</span>
         </nav>
+
+        <PageHeader
+          eyebrow="Resources"
+          title="Courses & Channels"
+          description="Explore structured courses and learning channels across AI and machine learning."
+        />
 
         {/* Search */}
         <div className="relative max-w-md mb-10">
@@ -193,12 +200,6 @@ export default function CoursesPage() {
                           </span>
                         ))}
                       </div>
-                      {channel.subscriberCount && (
-                        <span className="flex items-center gap-0.5 text-[9px] font-mono text-muted-foreground ml-auto">
-                          <Users className="h-2.5 w-2.5" />
-                          {channel.subscriberCount}
-                        </span>
-                      )}
                     </div>
                   </a>
                 ))}
